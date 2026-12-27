@@ -512,3 +512,31 @@ test('collecting an exact interview question restores saved preset mastery', asy
   assert.equal(collected.item.mastery, 'strong')
   assert.equal((await ops.presetQuestion(key)).mastery, 'strong')
 })
+
+test('manually linking an unpracticed interview question preserves preset progress', async () => {
+  for (const unlinked of [false, true]) {
+    const { ops } = await makeOps()
+    const preset = { bankId: 'systemdesign', questionId: 'systemdesign-015' }
+    const { record } = await ops.markPresetQuestion({ ...preset, mastery: 'ok' })
+    if (unlinked) await ops.unlinkQuestionPreset({ questionId: record.id })
+    const { item } = await ops.upsertQuestion({ text: '如何处理重复订单？', sources: [{ interviewId: 'iv-1', quote: '重复下单' }] })
+    const linked = await ops.linkQuestionPreset({ questionId: item.id, bankId: preset.bankId, presetQuestionId: preset.questionId })
+    assert.equal(linked.record.mastery, 'ok')
+    const bank = await ops.presetQuestions({ bankId: preset.bankId })
+    assert.equal(bank.realCount, 1)
+    assert.equal(bank.practicedCount, 1)
+    assert.equal((await ops.presetQuestion(preset)).mastery, 'ok')
+    assert.equal((await ops.unlinkQuestionPreset({ questionId: item.id })).record.mastery, 'ok')
+  }
+})
+
+test('linking a marked preset respects the interview question’s failed practice', async () => {
+  const { ops } = await makeOps()
+  const preset = { bankId: 'systemdesign', questionId: 'systemdesign-015' }
+  await ops.markPresetQuestion({ ...preset, mastery: 'strong' })
+  const { item } = await ops.upsertQuestion({ text: '如何处理重复订单？', sources: [{ interviewId: 'iv-1' }] })
+  await ops.recordPractice({ questionIds: [item.id], result: 'fail' })
+  const linked = await ops.linkQuestionPreset({ questionId: item.id, bankId: preset.bankId, presetQuestionId: preset.questionId })
+  assert.equal(linked.record.mastery, 'weak')
+  assert.equal((await ops.presetQuestion(preset)).practiced, true)
+})

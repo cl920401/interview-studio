@@ -96,6 +96,32 @@ test('apply registers three tools, six commands, and one skill', async () => {
   await assert.rejects(() => lib.execute({ action: 'get', id: 'iv-00000000-000000' }), /not-found/)
 })
 
+test('JD analysis keeps structured tags and one-line summary across full and partial library saves', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'interview-workbench-jd-'))
+  t.after(() => fs.rm(dir, { recursive: true, force: true }))
+  const { ctx, tools } = createCtx()
+  apply(ctx, { dataDir: dir })
+  const lib = tools.find(tool => tool.name === 'interview_library')
+  const { item: { id } } = await lib.execute({ action: 'import_jd', text: '招聘 Go 后端工程师，熟悉 Redis。' })
+  const save = fields => lib.execute({ action: 'save_document', id, doc: 'analysis', text: '# JD分析', ...fields })
+  const jdSummary = { keywords: ['Go'], level: '中级', focus: ['并发'], rounds: ['一面'] }
+  const summary = '面向高并发业务的 Go 后端岗位。'
+  const { item } = await save({ jdSummary, summary })
+  assert.deepEqual(item.summary, jdSummary)
+  assert.equal(item.summaryText, summary)
+
+  const updated = { ...jdSummary, keywords: ['Go', 'Redis'] }
+  await save({ jdSummary: updated })
+  const read = await lib.execute({ action: 'get', id, doc: 'analysis' })
+  assert.deepEqual(read.item.summary, updated)
+  assert.equal(read.item.summaryText, summary)
+
+  await save({ summary: '  ' + '新'.repeat(601) })
+  const list = await lib.execute({ action: 'list', kind: 'jd' })
+  assert.deepEqual(list.items[0].summary, updated)
+  assert.equal(list.items[0].summaryText, '新'.repeat(600))
+})
+
 test('commands hand prepared tasks to the active agent', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'interview-workbench-commands-'))
   const { ctx, commands } = createCtx()
@@ -122,6 +148,8 @@ test('commands hand prepared tasks to the active agent', async () => {
   const jdResult = await byName['jd-analyze'].handler({ agent, rawInput: jdFile })
   assert.equal(jdResult.kind, 'success')
   assert.match(followups.at(-1).content[0].text, /JD分析/)
+  assert.match(followups.at(-1).content[0].text, /item\.summaryText/)
+  assert.match(followups.at(-1).content[0].text, /无需.*shell/i)
 
   const prep = await byName['interview-prep'].handler({ agent, rawInput: '' })
   assert.equal(prep.kind, 'error')

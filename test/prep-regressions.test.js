@@ -148,3 +148,17 @@ test('mock_context exposes the focus chosen when a mock was created', async t =>
   const context = await prep({ action: 'mock_context', mockId: mock.id })
   assert.equal(context.mock.focus, focus)
 })
+
+test('create_mock with only a prep ID inherits the bound JD and focus, with explicit overrides', async t => {
+  const { ops, prep } = await fixture(t)
+  const { item: jd } = await ops.importJd({ company: '甲', text: 'Go 订单系统' })
+  const { item: other } = await ops.importJd({ company: '乙', text: '界面设计' })
+  const target = await ops.createPrep({ jdId: jd.id, focus: '队列削峰' })
+  const draft = await prep({ action: 'create_mock', prepId: target.id })
+  const context = await prep({ action: 'mock_context', mockId: draft.id })
+  assert.equal(context.jd?.id, jd.id)
+  assert.equal(context.mock.focus, target.focus)
+  const explicit = await prep({ action: 'create_mock', prepId: target.id, jdId: other.id, focus: '交互细节' })
+  assert.equal(explicit.jdId, other.id)
+  assert.equal(explicit.focus, '交互细节')
+})

@@ -144,7 +144,7 @@ window.__ModuleLoader__.load({
       'notice.sessionTimeout': '新建工作会话超时，请稍后重试或在侧边栏打开一个会话。',
       'notice.sessionBound': '已绑定新的工作会话。',
       'notice.sessionOpenFailed': '无法打开工作会话：{message}',
-      'notice.sessionRebind': '已清除旧绑定，正在新建工作会话…',
+      'notice.sessionRebind': '正在新建工作会话…',
       'session.label': '工作会话：{id}',
       'session.prefix': '工作会话：',
       'session.unbound': '尚未绑定工作会话，执行任务时会自动新建并绑定一个固定会话。',
@@ -454,6 +454,7 @@ window.__ModuleLoader__.load({
       'notice.noWorkspace': 'No workspace is available. Open or create a workspace in the sidebar, then try again.',
       'notice.sessionTimeout': 'Timed out creating a work session. Try again or open a session in the sidebar.',
       'notice.sessionBound': 'A new work session is now bound.',
+      'notice.sessionRebind': 'Creating a new work session…',
       'notice.sessionOpenFailed': 'Could not open the work session: {message}',
       'session.label': 'Work session: {id}',
       'session.prefix': 'Work session: ',
@@ -722,20 +723,35 @@ window.__ModuleLoader__.load({
       }
     }
 
-    async function ensureWorkSession() {
+    async function createWorkSession(previous) {
+      const before = store.get().sessionId
+      const sessions = clientCtx?.get('sessions')
+      if (typeof sessions?.create === 'function') {
+        // uiWorkspace.startSession may reuse a blank session. Request a new ID
+        // directly, even while the panel has unmounted the conversation slot.
+        const items = clientCtx.get('workspaces')?.list?.getSnapshot()?.items ?? []
+        const containing = id => items.find(w => w.sessionIds.includes(id))
+        const recent = () => sessions.list?.getSnapshot()?.ids.find(containing)
+        const target = containing(previous) ?? containing(before) ?? containing(recent()) ?? items[0]
+        if (!target) throw new Error(t('notice.noWorkspace'))
+        return await sessions.create({ workspaceId: target.workspaceId })
+      }
+      // Older hosts expose only navigation and the active conversation slot.
+      const workspace = clientCtx?.get('uiWorkspace')
+      if (typeof workspace?.startSession !== 'function') throw new Error(t('notice.noWorkspace'))
+      workspace.startSession(undefined, { clearPreviousDraft: false })
+      return await waitForActiveSession(before, 8000)
+    }
+
+    async function ensureWorkSession(replace = false) {
       if (!store.get().bindingLoaded) await loadBinding()
-      const existing = store.get().boundSessionId
-      if (existing !== '') return existing
       if (ensureSessionPromise !== null) return await ensureSessionPromise
+      const existing = store.get().boundSessionId
+      if (existing !== '' && !replace) return existing
       ensureSessionPromise = (async () => {
-        if (store.get().boundSessionId !== '') return store.get().boundSessionId
-        const workspace = clientCtx === null ? undefined : clientCtx.get('uiWorkspace')
-        if (!workspace || typeof workspace.startSession !== 'function') throw new Error(t('notice.noWorkspace'))
-        const before = store.get().sessionId
-        workspace.startSession(undefined, { clearPreviousDraft: false })
-        const sessionId = await waitForActiveSession(before, 8000)
-        if (!sessionId) throw new Error(t('notice.sessionTimeout'))
-        try { await call('settings.bind', { sessionId }) } catch { /* keep the in-memory binding if persistence fails */ }
+        const sessionId = await createWorkSession(existing)
+        if (!sessionId || sessionId === existing) throw new Error(t('notice.sessionTimeout'))
+        await call('settings.bind', { sessionId })
         store.set({ boundSessionId: sessionId, boundAt: new Date().toISOString(), bindingLoaded: true })
         return sessionId
       })()
@@ -2791,9 +2807,9 @@ window.__ModuleLoader__.load({
 
       const rebind = useCallback(() => run(async () => {
         try {
-          await clearBinding()
           notify({ tone: 'info', text: t('notice.sessionRebind') })
-          await ensureWorkSession()
+          await ensureWorkSession(true)
+          notify({ tone: 'success', text: t('notice.sessionBound') })
         } catch (error) {
           notify({ tone: 'error', text: messageOf(error) })
         }

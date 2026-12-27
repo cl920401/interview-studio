@@ -7,7 +7,7 @@ import { registerCommands } from '../lib/commands.js'
 const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
 
 // Exercise the plugin's registered slots with in-memory hooks and a deterministic clock.
-function mount({ sessionDelay = 0, bound = '' } = {}) {
+function mount({ sessionDelay = 0, bound = '', createSession } = {}) {
   const slots = {}, sent = [], bindings = [], jobs = []
   const item = { id: 'iv-001', kind: 'interview', inputType: 'audio', docs: {} }
   let plugin, poll, effects = false, now = 0, readyAt = Infinity, state, hook
@@ -62,6 +62,10 @@ function mount({ sessionDelay = 0, bound = '' } = {}) {
     locale: { bind: () => k => k },
     slots: { inject: (_, f) => f(), register: ({ name }, fn) => { slots[name] = fn } },
     get(name) {
+      if (createSession && name === 'sessions') return { create: createSession }
+      if (createSession && name === 'workspaces') return { list: { getSnapshot: () => ({ items: [
+        { workspaceId: 'other', sessionIds: [] }, { workspaceId: 'here', sessionIds: ['blank'] },
+      ] }) } }
       if (name === 'connection') return { rpc: { call: (_, key, args) => ({ ok: true, value: rpc[key]?.(args) ?? {} }) } }
       if (name === 'uiWorkspace') return { startSession() { readyAt = now + sessionDelay } }
     },
@@ -93,6 +97,34 @@ function click(render, label) {
   assert.ok(button && !button.props.disabled, 'missing or disabled: ' + label)
   return button.props.onClick()
 }
+
+test('native session creation binds the returned id without reusing the open blank conversation', async () => {
+  const requests = []
+  const h = mount({ createSession: async options => { requests.push({ ...options }); return 'created' } })
+  h.activate('blank')
+  await h.content().props.send('/jd-analyze jd-1')
+  assert.deepEqual(requests, [{ workspaceId: 'here' }])
+  assert.deepEqual(h.bindings, ['created'])
+  assert.deepEqual(h.sent, [['created', '/jd-analyze jd-1']])
+})
+
+test('new and rebind preserves the old binding on failure, then switches to a fresh session', async () => {
+  let attempt = 0
+  const h = mount({ bound: 'blank', createSession: async () => {
+    if (++attempt === 1) throw new Error('creation failed')
+    return 'replacement'
+  } })
+  let clears = 0
+  h.rpc['settings.clear'] = () => { clears++ }
+  await h.content().props.send('/jd-analyze jd-1')
+  await click(h.panel, '新建并改绑')
+  assert.equal(clears, 0)
+  assert.deepEqual(h.bindings, [])
+  await click(h.panel, '新建并改绑')
+  assert.deepEqual(h.bindings, ['replacement'])
+  await h.content().props.send('/jd-analyze jd-2')
+  assert.deepEqual(h.sent, [['blank', '/jd-analyze jd-1'], ['replacement', '/jd-analyze jd-2']])
+})
 
 test('creating a work session waits for the new id, even if the old one remains mounted', async () => {
   const h = mount({ sessionDelay: 1500 })
