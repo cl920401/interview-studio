@@ -15,7 +15,8 @@ window.__ModuleLoader__.load({
       mock: ['evaluation', 'record'],
       prep: ['outline', 'plan', 'questions', 'pitch', 'review'],
     }
-    const AUTO_QUEUE = new Set()
+    // Only the latest job requested here may trigger organization for a recording.
+    const AUTO_QUEUE = new Map()
 
     const zh = {
       'entry.label': '面试演练室',
@@ -109,7 +110,7 @@ window.__ModuleLoader__.load({
       'notice.notesSent': '已发送面试整理任务。',
       'notice.audioImported': '面试音频已导入，已开始后台转写。',
       'notice.audioDuplicate': '这条音频已经导入过了。',
-      'notice.transcribeStarted': '已开始转写，可关闭面板等待；识别完成后会自动发送整理任务。',
+      'notice.transcribeStarted': '已开始转写，可关闭面板等待。识别到有效文字后会自动发送整理任务。',
       'notice.autoOrganize': '音频识别完成，已自动发送整理任务。',
       'notice.autoOrganizeFailed': '音频识别完成，但整理任务发送失败：{message}',
       'notice.jobCancelled': '已取消转写，已识别片段保留。',
@@ -160,7 +161,7 @@ window.__ModuleLoader__.load({
       'label.date': '面试日期（可选）',
       'label.language': '识别语言',
       'import.autoHint': '导入后会自动执行一次整理，结果和进度在绑定会话中查看。',
-      'import.autoAudioHint': '导入后自动转写，识别完成会自动执行一次整理。',
+      'import.autoAudioHint': '默认由 dsh 主机识别，显式配置的语音服务可能在云端。识别到文字后，dsh 当前模型会自动整理。',
       'label.auto': '导入后自动发到当前会话整理',
       'label.autoAnalyze': '导入后自动分析',
       'label.autoOrganize': '识别完成后自动整理',
@@ -189,7 +190,7 @@ window.__ModuleLoader__.load({
       'interview.importAudio': '导入面试音频',
       'interview.importNotes': '导入面试笔记',
       'interview.jobs': '转写任务',
-      'interview.audioHint': '支持 m4a、mp3、wav、mp4 等；音频不复制，只在本机识别（不上传）。',
+      'interview.audioHint': '支持 M4A、MP3、WAV、MP4 等。选文件会上传并保存到 dsh 主机，使用主机路径仅引用原文件。',
       'interview.notesHint': '粘贴或导入面试笔记，助手会整理成面试分析（问答形式可补转写稿）并沉淀薄弱点。',
       'mock.create': '新建模拟面试',
       'mock.hint': '四个环节：自我介绍 → 技术栈八股 → 项目白板 → 设计题。技术范围根据简历与 JD 确定，不预设技术栈。',
@@ -405,7 +406,8 @@ window.__ModuleLoader__.load({
       'action.startMock': 'Start mock interview',
       'action.drill': 'Practice',
       'import.autoHint': 'After import, organizing runs once automatically; progress is shown in the bound session.',
-      'import.autoAudioHint': 'After import, transcription starts automatically and organizing runs once when it finishes.',
+      'import.autoAudioHint': 'Speech recognition defaults to the dsh host. An explicitly configured provider may use the cloud. The current dsh model organizes recognized text automatically.',
+      'interview.audioHint': 'M4A, MP3, WAV, MP4 and other formats are supported. Selected files are uploaded and saved on the dsh host. A host path only references the original file.',
       'question.sourceAll': 'All',
       'question.sourcePreset': 'Preset banks',
       'question.sourceMine': 'My questions',
@@ -714,8 +716,8 @@ window.__ModuleLoader__.load({
       const started = Date.now()
       for (;;) {
         const id = store.get().sessionId
-        if (id && (id !== before || Date.now() - started > 900)) return id
-        if (Date.now() - started > timeoutMs) return id || null
+        if (id && id !== before) return id
+        if (Date.now() - started >= timeoutMs) return null
         await new Promise(resolve => setTimeout(resolve, 100))
       }
     }
@@ -1366,9 +1368,14 @@ window.__ModuleLoader__.load({
     }
 
     // ---- interviews ----
+    async function startAndOrganize(itemId) {
+      const { job } = await call('transcribe.start', { id: itemId })
+      AUTO_QUEUE.set(itemId, job.id)
+    }
+
     function jobView(job) {
       if (job.phase === 'failed') return job.error || t('job.failed')
-      if (job.phase === 'done') return t('job.done')
+      if (job.phase === 'done') return job.message || t('job.done')
       if (job.phase === 'cancelled') return t('job.cancelled')
       if (job.phase === 'transcribing') return t('job.progress', { done: job.done, total: job.total })
       return t('job.' + job.phase)
@@ -1408,14 +1415,12 @@ window.__ModuleLoader__.load({
             ? await uploadFile(audio.file, 'audio', meta, value => setProgress(value))
             : await call('interview.importAudio', { ...meta, path: audio.path })
           const item = result.item
-          if (result.duplicate && item.docs?.raw) {
+          if (result.duplicate && item.docs?.raw && item.stats?.textChunks !== 0) {
             notify({ tone: 'warn', text: t('notice.audioDuplicate') })
             await refresh()
             return
           }
-          // Organizing runs exactly once automatically when the transcription job finishes.
-          AUTO_QUEUE.add(item.id)
-          await call('transcribe.start', { id: item.id })
+          await startAndOrganize(item.id)
           await refresh()
           notify({ tone: 'success', text: t('notice.transcribeStarted') })
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setProgress(null) }
@@ -1598,10 +1603,12 @@ window.__ModuleLoader__.load({
         setSeekNotice(null)
       }
       const seek = item.inputType === 'audio' ? seekTo : undefined
-      const canOrganize = item.inputType === 'audio' ? Boolean(item.docs?.raw) : Boolean(item.docs?.notes)
+      const canOrganize = item.inputType === 'audio'
+        ? Boolean(item.docs?.raw) && !item.jobActive && item.stats?.textChunks !== 0
+        : Boolean(item.docs?.notes)
       const retranscribe = () => run(async () => {
         try {
-          await call('transcribe.start', { id: item.id })
+          await startAndOrganize(item.id)
           notify({ tone: 'success', text: t('notice.transcribeStarted') })
           await refresh()
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
@@ -1721,7 +1728,7 @@ window.__ModuleLoader__.load({
         try {
           const mock = await call('mock.create', {
             company: item.company, role: item.role, resumeId: item.resumeId || undefined,
-            jdId: item.jdId || undefined, prepId: item.prepId || undefined, style: item.style, focus: '',
+            jdId: item.jdId || undefined, prepId: item.prepId || undefined, style: item.style, focus: item.focus ?? '',
           })
           await send(`/mock-interview ${mock.id}`)
           await refresh()
@@ -2326,22 +2333,28 @@ window.__ModuleLoader__.load({
         return undefined
       }, [expandedId, bankId, section])
 
-      const applyItemPatch = (id, patch) => {
+      const applyPresetState = (id, result) => {
+        const patch = result.state
         setList(prev => {
           const before = prev.items.find(item => item.id === id)
+          if (!before) return prev
           const items = prev.items.map(item => (item.id === id ? { ...item, ...patch } : item))
           const counts = { ...prev.masteryCounts }
-          if (before && patch.mastery && patch.mastery !== before.mastery) {
+          if (patch.mastery !== before.mastery) {
             counts[before.mastery] = Math.max(0, (counts[before.mastery] ?? 0) - 1)
             counts[patch.mastery] = (counts[patch.mastery] ?? 0) + 1
           }
-          const mineDelta = before && patch.inMine !== undefined ? (patch.inMine ? 1 : 0) - (before.inMine ? 1 : 0) : 0
-          return { ...prev, items, masteryCounts: counts, inMineCount: Math.max(0, prev.inMineCount + mineDelta) }
+          const delta = key => Number(Boolean(patch[key])) - Number(Boolean(before[key]))
+          return {
+            ...prev, items, masteryCounts: counts,
+            inMineCount: prev.inMineCount + delta('inMine'),
+            practicedCount: prev.practicedCount + delta('practiced'),
+            realCount: prev.realCount + delta('hasRealEvidence'),
+          }
         })
-      }
-      const patchAnswerState = patch => {
-        setAnswer(prev => (prev.data ? { ...prev, data: { ...prev.data, ...patch } } : prev))
-        patchAnswerCache(bankId, expandedId, patch)
+        const answer = { ...patch, outline: patch.inMine ? result.record?.outline ?? '' : '' }
+        setAnswer(prev => (prev.id === id && prev.data ? { ...prev, data: { ...prev.data, ...answer } } : prev))
+        patchAnswerCache(bankId, id, answer)
       }
 
       const mark = async (item, mastery) => {
@@ -2349,8 +2362,7 @@ window.__ModuleLoader__.load({
         setLocalBusy(item.id)
         try {
           const result = await call('preset.mark', { bankId, questionId: item.id, mastery })
-          applyItemPatch(item.id, { mastery: result.record.mastery, inMine: true, recordId: result.record.id })
-          patchAnswerState({ mastery: result.record.mastery, inMine: true, recordId: result.record.id })
+          applyPresetState(item.id, result)
           notify({ tone: 'success', text: t('question.markedNotice', { mastery: t('mastery.' + mastery) }) })
           await refresh()
           if (bankMastery !== '' && mastery !== bankMastery) {
@@ -2366,8 +2378,7 @@ window.__ModuleLoader__.load({
         setLocalBusy(item.id)
         try {
           const result = await call('preset.supplement', { bankId, questionId: item.id })
-          applyItemPatch(item.id, { inMine: true, recordId: result.record.id, mastery: result.record.mastery })
-          patchAnswerState({ inMine: true, recordId: result.record.id, mastery: result.record.mastery })
+          applyPresetState(item.id, result)
           notify({ tone: 'success', text: t('question.supplementedNotice') })
           await refresh()
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
@@ -2378,8 +2389,7 @@ window.__ModuleLoader__.load({
         setLocalBusy(item.id)
         try {
           const result = await call('preset.unlink', { questionId: item.recordId })
-          applyItemPatch(item.id, { inMine: false, recordId: null })
-          patchAnswerState({ inMine: false, recordId: null })
+          applyPresetState(item.id, result)
           notify({ tone: 'success', text: t(result.removed ? 'question.removedNotice' : 'question.unlinkedNotice') })
           await refresh()
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
@@ -2391,8 +2401,7 @@ window.__ModuleLoader__.load({
         try {
           if (!item.inMine) {
             const result = await call('preset.supplement', { bankId, questionId: item.id })
-            applyItemPatch(item.id, { inMine: true, recordId: result.record.id, mastery: result.record.mastery })
-            patchAnswerState({ inMine: true, recordId: result.record.id, mastery: result.record.mastery })
+            applyPresetState(item.id, result)
             await refresh()
           }
           await run(() => send(`/weakness-drill ${item.question.slice(0, 80)}`))
@@ -2580,6 +2589,7 @@ window.__ModuleLoader__.load({
         setLocalBusy(item.id)
         try {
           await call('preset.link', { questionId: item.id, bankId: suggestion.bankId, presetQuestionId: suggestion.questionId })
+          ANSWER_CACHE.delete(answerKey(suggestion.bankId, suggestion.questionId))
           setSimilar(prev => ({ ...prev, [item.id]: undefined }))
           notify({ tone: 'success', text: t('question.mergedNotice', { title: suggestion.bankTitle }) })
           await fetchPage(0, false)
@@ -2602,6 +2612,7 @@ window.__ModuleLoader__.load({
         setLocalBusy(item.id)
         try {
           const result = await call('preset.unlink', { questionId: item.id })
+          ANSWER_CACHE.delete(answerKey(item.preset.bankId, item.preset.questionId))
           notify({ tone: 'success', text: t(result.removed ? 'question.removedNotice' : 'question.unlinkedNotice') })
           await fetchPage(0, false)
           await refresh()
@@ -2875,9 +2886,10 @@ window.__ModuleLoader__.load({
           try {
             const jobs = await call('transcribe.list')
             for (const job of jobs) {
-              if (stopped || !AUTO_QUEUE.has(job.itemId)) continue
+              if (stopped || AUTO_QUEUE.get(job.itemId) !== job.id) continue
               if (job.phase === 'done') {
                 AUTO_QUEUE.delete(job.itemId)
+                if (!(job.stats?.textChunks > 0)) continue
                 try {
                   const result = await sendToWorkSession(`/interview-organize ${job.itemId}`, { open: false })
                   store.set({ autoNotice: { id: Date.now(), tone: 'success', text: result.text || t('notice.autoOrganize') } })

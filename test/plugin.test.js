@@ -225,3 +225,30 @@ test('apply registers the media and upload web routes', async () => {
   apply(ctx, { dataDir: dir })
   assert.deepEqual(paths.sort(), ['/interview-workbench/media', '/interview-workbench/upload'])
 })
+
+test('the client can explicitly link an ambiguous question through the owner RPC', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'interview-rpc-match-'))
+  const { ctx, tools } = createCtx()
+  const inject = ctx.inject
+  let handler
+  ctx.inject = (deps, fn) => deps.includes('connection')
+    ? fn({ effect: ctx.effect, connection: { rpc: { handle(_, f) { handler = f } } } })
+    : inject(deps, fn)
+  apply(ctx, { dataDir: dir })
+  t.after(() => fs.rm(dir, { recursive: true, force: true }))
+  const insights = tools.find(tool => tool.name === 'interview_insights')
+  const { item } = await insights.execute({
+    action: 'upsert_question', text: '什么是反射？', category: 'Go',
+    sources: [{ interviewId: 'iv-003', quote: '说说 Go 反射' }],
+  })
+  const call = (name, input) => handler(name, input, undefined, { principal: { kind: 'owner' } })
+  const options = await call('preset.match', { questionId: item.id })
+  assert.equal(options.value.exact, null)
+  const chosen = options.value.suggestions.find(s => s.bankId === 'golang')
+  const linked = await call('preset.link', { questionId: item.id, bankId: chosen.bankId, presetQuestionId: chosen.questionId })
+  assert.equal(linked.ok, true, linked.error?.message)
+  assert.equal(linked.value.record.preset.questionId, 'golang-071')
+  const unlinked = await call('preset.unlink', { questionId: item.id })
+  assert.equal(unlinked.value.removed, false)
+  assert.equal(unlinked.value.record.sourceRefs[0].interviewId, 'iv-003')
+})

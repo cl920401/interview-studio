@@ -282,3 +282,33 @@ test('store serializes concurrent writes to the same item without losing documen
   const meta = JSON.parse(await fs.readFile(path.join(dir, 'preps', item.id, 'meta.json'), 'utf8'))
   assert.ok(meta.docs.outline && meta.docs.questions && meta.docs.pitch)
 })
+
+test('independent document saves on a prep retain all document references after reopening', async t => {
+  const { dir, ops } = await makeOps()
+  t.after(() => { ops.dispose(); return fs.rm(dir, { recursive: true, force: true }) })
+  const { id } = await ops.createPrep({ company: '同一备战' })
+  const docs = ['outline', 'questions', 'pitch']
+  await Promise.all(docs.map(doc => ops.saveDocument({ id, doc, text: '# ' + doc })))
+  const reopened = createStore(dir)
+  const item = await reopened.require(id)
+  assert.deepEqual(Object.keys(item.docs).sort(), [...docs].sort())
+  for (const doc of docs) assert.equal(await reopened.readDoc(item, doc), '# ' + doc)
+})
+
+test('concurrent prep edits preserve separate checkmarks, metadata and documents after a failed edit', async t => {
+  const { dir, ops } = await makeOps()
+  t.after(() => { ops.dispose(); return fs.rm(dir, { recursive: true, force: true }) })
+  const { id } = await ops.createPrep({ company: '并发打卡' })
+  const { plan } = await ops.setPlan({ id, items: [{ title: 'A' }, { title: 'B' }] })
+  await Promise.all([
+    ops.togglePlanItem({ id, itemId: plan.items[0].id, done: true }),
+    assert.rejects(ops.togglePlanItem({ id, itemId: 'missing' }), { code: 'not-found' }),
+    ops.updatePrep({ id, focus: '幂等' }),
+    ops.saveDocument({ id, doc: 'outline', text: '准备大纲' }),
+    ops.togglePlanItem({ id, itemId: plan.items[1].id, done: true }),
+  ])
+  const item = await createStore(dir).require(id)
+  assert.equal(item.plan.items.filter(entry => entry.done && entry.doneAt).length, 2)
+  assert.equal(item.focus, '幂等')
+  assert.ok(item.docs.outline)
+})

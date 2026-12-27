@@ -290,6 +290,111 @@ test('visitPreset remembers the last bank and progress meta; zero-question prese
   await assert.rejects(() => ops.markPresetQuestion({ bankId: 'java', questionId: 'java-001', mastery: 'bad' }), /无效的掌握度/)
 })
 
+test('only a unique unnumbered stem auto-links, even if another bank is already in mine', async () => {
+  const { ops } = await makeOps()
+  const reader = createPresetStore(PRESET_DIR)
+  const go = await reader.loadBank('golang')
+  for (const question of go.sections.flatMap(section => section.questions)) {
+    const stem = question.question.replace(/^\d+(?:\.\d+)+\s+/, '')
+    const match = await reader.matchQuestion(stem)
+    if (question.id === 'golang-071') {
+      assert.equal(match.exact, null)
+      assert.deepEqual(match.suggestions.map(q => q.questionId).sort(), ['golang-071', 'java-045'])
+    } else {
+      assert.equal(match.exact?.questionId, question.id)
+    }
+  }
+  const java = await ops.supplementPresetQuestion({ bankId: 'java', questionId: 'java-045' })
+  const ambiguous = await ops.upsertQuestion({
+    text: '什么是反射？', category: 'Go语言', sources: [{ interviewId: 'iv-003', quote: '讲讲 Go 反射' }],
+  })
+  assert.notEqual(ambiguous.item.id, java.record.id)
+  assert.equal(ambiguous.item.preset, undefined)
+  assert.equal(ambiguous.linked, null)
+  assert.ok(ambiguous.suggestions.some(q => q.questionId === 'golang-071'))
+  assert.equal((await ops.presetQuestion({ bankId: 'java', questionId: 'java-045' })).hasRealEvidence, false)
+})
+
+test('unlinking a supplemented question preserves personal data and supplementing again reuses its ID', async () => {
+  const { ops } = await makeOps()
+  const key = { bankId: 'golang', questionId: 'golang-001' }
+  const { record } = await ops.supplementPresetQuestion(key)
+  const result = await ops.upsertQuestion({
+    text: record.text.replace(/^1\.1\s+/, ''), outline: '我的提纲',
+    sources: [{ interviewId: 'iv-001', quote: '真实问答' }],
+  })
+  assert.equal(result.item.id, record.id)
+  const unlink = await ops.unlinkQuestionPreset({ questionId: record.id })
+  assert.equal(unlink.removed, false)
+  assert.equal(unlink.record.preset, undefined)
+  assert.equal(unlink.record.origin, 'interview')
+  assert.equal(unlink.record.outline, '我的提纲')
+  assert.equal(unlink.record.sourceRefs[0].quote, '真实问答')
+  const restored = await ops.supplementPresetQuestion(key)
+  assert.equal(restored.created, false)
+  assert.equal(restored.record.id, record.id)
+  assert.equal(restored.record.outline, '我的提纲')
+  assert.equal((await ops.listQuestions()).total, 1)
+})
+
+test('old preset records with notes or evidence survive unlink and stale counts are recomputed', async () => {
+  const { ops } = await makeOps(async dir => {
+    const insights = path.join(dir, 'insights')
+    await fs.mkdir(insights)
+    const items = [
+      { outline: '保留我的笔记', sourceRefs: [] },
+      { outline: '', sourceRefs: [{ interviewId: 'mk-001' }] },
+      { outline: '', sourceRefs: [{ interviewId: 'iv-001', quote: '原文' }, { interviewId: 'iv-001', quote: '原文。' }] },
+    ].map((item, i) => ({
+      ...item, id: 'qs-p-java-00' + (i + 1), origin: 'preset', text: '题目' + i, askedCount: 2,
+      preset: { source: 'xiaolincoding', bankId: 'java', questionId: 'java-00' + (i + 1) },
+    }))
+    await fs.writeFile(path.join(insights, 'questions.json'), JSON.stringify({ version: 1, items }))
+  })
+  const { items } = await ops.listQuestions()
+  assert.deepEqual(items.map(q => q.askedCount), [1, 0, 0])
+  for (const question of items) {
+    const unlinked = await ops.unlinkQuestionPreset({ questionId: question.id })
+    assert.equal(unlinked.removed, false)
+    assert.equal(unlinked.record.outline, question.outline)
+    assert.deepEqual(unlinked.record.sourceRefs, question.sourceRefs)
+  }
+})
+
+test('only distinct real interviews increment askedCount, retaining all quotes when linked or merged', async () => {
+  const { ops } = await makeOps()
+  const text = '说一下Java的特点'
+  const { item } = await ops.upsertQuestion({ text })
+  assert.equal(item.askedCount, 0)
+  const add = (interviewId, quote) => ops.upsertQuestion({ text, sources: [{ interviewId, quote }] })
+  assert.equal((await add('mk-01', '模拟')).item.askedCount, 0)
+  assert.equal((await add('iv-01', '原话')).item.askedCount, 1)
+  assert.equal((await add('iv-01', '原话？')).item.askedCount, 1)
+  assert.equal((await add('iv-02', '原话')).item.askedCount, 2)
+  const other = await ops.upsertQuestion({ text: '另一题干', sources: [{ interviewId: 'iv-02', quote: '补充引文' }] })
+  const merged = await ops.linkQuestionPreset({ questionId: other.item.id, bankId: 'java', presetQuestionId: 'java-001' })
+  assert.equal(merged.record.askedCount, 2)
+  assert.equal(merged.record.sourceRefs.length, 5)
+})
+
+test('mock questions are not real interviews and practice totals agree even after a failed drill', async () => {
+  const { ops } = await makeOps()
+  const key = { bankId: 'golang', questionId: 'golang-001' }
+  const { question } = await ops.presetQuestion(key)
+  const { item } = await ops.upsertQuestion({ text: question, sources: [{ interviewId: 'mk-001', quote: '模拟问答' }] })
+  assert.equal(item.origin, 'mock')
+  assert.equal((await ops.presetQuestion(key)).hasRealEvidence, false)
+  for (const practiced of [0, 1]) {
+    if (practiced) await ops.recordPractice({ questionIds: [item.id], result: 'fail' })
+    const page = await ops.presetQuestions(key)
+    const catalog = await ops.listPresetBanks()
+    assert.equal(page.realCount, 0)
+    assert.equal(page.items[0].askedCount, 0)
+    assert.equal(page.practicedCount, practiced)
+    assert.equal(catalog.banks.find(bank => bank.id === 'golang').practiced, practiced)
+  }
+})
+
 test('legacy bulk-imported preset questions migrate into progress and keep real evidence', async () => {
   const { ops } = await makeOps(async dir => {
     const insights = path.join(dir, 'insights')
@@ -335,4 +440,75 @@ test('legacy bulk-imported preset questions migrate into progress and keep real 
   const listed = await ops.listPresetBanks()
   assert.equal(listed.banks.find(entry => entry.id === 'mysql').inMine, 1)
   assert.equal(listed.banks.find(entry => entry.id === 'java').practiced, 1)
+})
+
+test('mutation results keep preset progress and evidence badges in sync with the bank', async () => {
+  const { ops } = await makeOps()
+  const key = { bankId: 'golang', questionId: 'golang-001' }
+  const checkState = async result => {
+    const current = await ops.presetQuestion(key)
+    for (const field of ['mastery', 'inMine', 'practiced', 'recordId', 'hasRealEvidence', 'askedCount']) {
+      assert.equal(result.state[field], current[field], field)
+    }
+  }
+  const mark = await ops.markPresetQuestion({ ...key, mastery: 'strong' })
+  await checkState(mark)
+  await checkState(await ops.unlinkQuestionPreset({ questionId: mark.record.id }))
+  const added = await ops.supplementPresetQuestion(key)
+  await checkState(added)
+  const { item } = await ops.upsertQuestion({ text: added.record.text, sources: [{ interviewId: 'iv-01' }] })
+  await ops.recordPractice({ questionIds: [item.id], result: 'fail' })
+  const changed = await ops.markPresetQuestion({ ...key, mastery: 'weak' })
+  await checkState(changed)
+  assert.equal(changed.state.practiced, true)
+  await checkState(await ops.unlinkQuestionPreset({ questionId: item.id }))
+})
+
+test('old ambiguous automatic links are cleared, confirmed links survive and replay does not duplicate an interview', async () => {
+  const { ops } = await makeOps(async dir => {
+    await fs.mkdir(path.join(dir, 'insights'))
+    const items = ['exact', 'user'].map((via, i) => ({
+      id: 'qs-' + i, text: '什么是反射？', category: i ? 'Java' : 'Go', outline: '提纲' + i,
+      sourceRefs: [{ interviewId: 'iv-' + i, quote: '反射' }], link: { via },
+      preset: { source: 'xiaolincoding', bankId: 'java', questionId: 'java-045' },
+    }))
+    await fs.writeFile(path.join(dir, 'insights', 'questions.json'), JSON.stringify({ version: 1, items }))
+  })
+  const { items } = await ops.listQuestions()
+  assert.equal(items.find(q => q.id === 'qs-0').preset, undefined)
+  assert.equal(items.find(q => q.id === 'qs-1').preset.questionId, 'java-045')
+  await ops.linkQuestionPreset({ questionId: 'qs-0', bankId: 'golang', presetQuestionId: 'golang-071' })
+  const replay = await ops.upsertQuestion({ text: '什么是反射？', category: 'Go', sources: [{ interviewId: 'iv-0', quote: '反射？' }] })
+  assert.equal(replay.item.id, 'qs-0')
+  assert.equal(replay.item.preset.bankId, 'golang')
+  assert.equal(replay.item.outline, '提纲0')
+  assert.equal(replay.item.askedCount, 1)
+  assert.equal(replay.item.sourceRefs.length, 2)
+  assert.equal((await ops.listQuestions()).total, 2)
+})
+
+test('an exact stem reuses a manually linked paraphrase and merged outlines survive unlink', async () => {
+  const { ops } = await makeOps()
+  const key = { bankId: 'java', presetQuestionId: 'java-001' }
+  const first = await ops.upsertQuestion({ text: '谈谈 Java 的各种特点', outline: '第一个提纲', sources: [{ interviewId: 'iv-1' }] })
+  await ops.linkQuestionPreset({ ...key, questionId: first.item.id })
+  const exact = await ops.upsertQuestion({ text: '说一下Java的特点', sources: [{ interviewId: 'iv-2' }] })
+  assert.equal(exact.item.id, first.item.id)
+  assert.equal(exact.item.askedCount, 2)
+  assert.ok(exact.item.aliases.includes(first.item.text) || exact.item.text === first.item.text)
+  const second = await ops.upsertQuestion({ text: '另外一题', outline: '第二个提纲' })
+  await ops.linkQuestionPreset({ ...key, questionId: second.item.id })
+  const { record } = await ops.unlinkQuestionPreset({ questionId: second.item.id })
+  assert.match(record.outline, /第一个提纲/)
+  assert.match(record.outline, /第二个提纲/)
+})
+
+test('collecting an exact interview question restores saved preset mastery', async () => {
+  const { ops } = await makeOps()
+  const key = { bankId: 'golang', questionId: 'golang-001' }
+  const { record } = await ops.markPresetQuestion({ ...key, mastery: 'strong' })
+  await ops.unlinkQuestionPreset({ questionId: record.id })
+  const collected = await ops.upsertQuestion({ text: record.text, sources: [{ interviewId: 'iv-1' }] })
+  assert.equal(collected.item.mastery, 'strong')
+  assert.equal((await ops.presetQuestion(key)).mastery, 'strong')
 })
