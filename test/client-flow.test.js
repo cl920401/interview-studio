@@ -2,31 +2,49 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
+import { webcrypto } from 'node:crypto'
 import { registerCommands } from '../lib/commands.js'
 
 const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
+const settle = () => new Promise(resolve => setImmediate(resolve))
 
 // Exercise the plugin's registered slots with in-memory hooks and a deterministic clock.
-function mount({ sessionDelay = 0, bound = '', createSession } = {}) {
-  const slots = {}, sent = [], bindings = [], jobs = []
+function mount({ sessionDelay = 0, bound = '', createSession, browser, models } = {}) {
+  const slots = {}, sent = [], bindings = [], jobs = [], calls = []
   const item = { id: 'iv-001', kind: 'interview', inputType: 'audio', docs: {} }
-  let plugin, poll, effects = false, now = 0, readyAt = Infinity, state, hook
+  const intervals = new Set()
+  let plugin, effects = false, now = 0, readyAt = Infinity, state, hook
   const react = {
     createElement: (type, props, ...children) => ({ type, props, children }),
-    useEffect: f => { if (effects) f() },
+    useEffect(f) {
+      if (!state) return effects && f()
+      const index = hook++
+      if (!effects) return
+      state.cleanups.get(index)?.()
+      state.cleanups.set(index, f())
+    },
     useCallback: f => f,
-    useRef: current => ({ current }),
+    useRef: current => react.useState(() => ({ current }))[0],
     useSyncExternalStore: (_, get) => get(),
     useState(initial) {
-      const values = state
+      const values = state.values
       const index = hook++
       if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial
       return [values[index], v => { values[index] = typeof v === 'function' ? v(values[index]) : v }]
     },
   }
   const render = (fn, props) => {
-    const values = []
-    return () => { state = values; hook = 0; return fn(props) }
+    const instance = { values: [], cleanups: new Map() }
+    const view = () => {
+      state = instance
+      hook = 0
+      try { return fn(props) } finally { state = undefined }
+    }
+    view.unmount = () => {
+      for (const dispose of instance.cleanups.values()) dispose?.()
+      instance.cleanups.clear()
+    }
+    return view
   }
   const activate = sessionId => {
     effects = true
@@ -34,9 +52,11 @@ function mount({ sessionDelay = 0, bound = '', createSession } = {}) {
     effects = false
   }
   runInNewContext(source, {
-    window: { __ModuleLoader__: { load(mod) { plugin = mod.factory(() => react) } } },
+    crypto: webcrypto,
+    window: { ...browser, crypto: webcrypto, __ModuleLoader__: { load(mod) { plugin = mod.factory(() => react) } } },
     Date: class extends Date { static now() { return now } },
-    setInterval(f) { poll = f },
+    setInterval(f) { intervals.add(f); return f },
+    clearInterval: f => intervals.delete(f),
     setTimeout(f, ms) {
       if (ms === 6000) return // panel toast
       now += ms
@@ -62,11 +82,15 @@ function mount({ sessionDelay = 0, bound = '', createSession } = {}) {
     locale: { bind: () => k => k },
     slots: { inject: (_, f) => f(), register: ({ name }, fn) => { slots[name] = fn } },
     get(name) {
+      if (name === 'remote.models') return models
       if (createSession && name === 'sessions') return { create: createSession }
       if (createSession && name === 'workspaces') return { list: { getSnapshot: () => ({ items: [
         { workspaceId: 'other', sessionIds: [] }, { workspaceId: 'here', sessionIds: ['blank'] },
       ] }) } }
-      if (name === 'connection') return { rpc: { call: (_, key, args) => ({ ok: true, value: rpc[key]?.(args) ?? {} }) } }
+      if (name === 'connection') return { rpc: { call(_, key, args) {
+        calls.push({ key, ...args })
+        return { ok: true, value: rpc[key]?.(args) ?? {} }
+      } } }
       if (name === 'uiWorkspace') return { startSession() { readyAt = now + sessionDelay } }
     },
     remote: { commands: { execute(session, line) {
@@ -82,9 +106,14 @@ function mount({ sessionDelay = 0, bound = '', createSession } = {}) {
   async function mountView(view) {
     effects = true
     try { view() } finally { effects = false }
-    await new Promise(resolve => setImmediate(resolve))
+    await settle()
   }
-  return { item, jobs, sent, bindings, activate, render, content, panel, rpc, mountView, tick: async () => { poll(); await new Promise(resolve => setImmediate(resolve)) } }
+  async function tick(ms = 0) {
+    now += ms
+    for (const f of intervals) f()
+    await settle()
+  }
+  return { item, jobs, sent, bindings, calls, activate, render, content, panel, rpc, mountView, tick }
 }
 
 function find(node, match) {
@@ -224,4 +253,437 @@ test('organize command refuses a raw report with zero usable chunks', async () =
   item.stats.textChunks = 1
   assert.equal((await run()).kind, 'success')
   assert.equal(followups.length, 1)
+})
+
+const visible = (render, text) => Boolean(find(render(), node => node.children.includes(text) || node.props?.text === text))
+
+async function openPractice(h, source, entries, filters = {}) {
+  const items = Array.isArray(entries) ? entries : [entries]
+  h.rpc['preset.questions'] = () => ({
+    bank: { title: 'Go', questionCount: items.length }, sections: [], allTotal: items.length, total: items.length,
+    masteryCounts: { weak: items.length }, inMineCount: 0, practicedCount: 0, realCount: 0, items,
+  })
+  h.rpc['question.list'] = () => ({ items, total: items.length })
+  h.content().props.openTab('question')
+  const tab = h.content()
+  const questions = h.render(tab.type, tab.props)
+  const home = questions().children[0].props
+  if (source === 'preset') home.openBank('golang', filters)
+  else home.openMine(filters)
+  const list = questions().children[0]
+  const show = h.render(list.type, list.props)
+  await h.mountView(show)
+  click(show, '练这题')
+  let lastKey
+  async function mountRound() {
+    const modal = questions().children[1]
+    assert.ok(modal, 'practice opens directly from a collapsed question')
+    assert.notEqual(modal.props.key, lastKey, 'React must remount to clear the previous round')
+    lastKey = modal.props.key
+    const round = h.render(modal.type, modal.props)
+    await h.mountView(round)
+    return round
+  }
+  return { dialog: await mountRound(), show, questions, mountRound }
+}
+
+test('practice shows the full preset question locally and loads answers only on request', async () => {
+  const h = mount()
+  const question = '订单系统'.repeat(25) + '什么时候可以安全重试？'
+  const answer = '重复提交时查回原订单'
+  const previous = { note: '记得说唯一约束', result: 'partial' }
+  h.rpc['practice.get'] = () => ({ question, answer, outline: '', count: 1, previous })
+  const { dialog, questions } = await openPractice(h, 'preset', { id: 'golang-001', question, mastery: 'weak' })
+  assert.ok(visible(dialog, question))
+  assert.ok(!visible(dialog, answer) && !visible(dialog, previous.note))
+  assert.deepEqual(h.calls.map(c => c.key), ['preset.questions'])
+  await click(dialog, '我讲完了，看对照')
+  assert.deepEqual(h.calls.at(-1), { key: 'practice.get', bankId: 'golang', questionId: 'golang-001' })
+  assert.ok(visible(dialog, answer))
+  assert.ok(visible(dialog, previous.note))
+  click(dialog, '返回列表')
+  assert.ok(!questions().children[1])
+  assert.deepEqual(h.calls.map(c => c.key), ['preset.questions', 'practice.get'])
+  assert.deepEqual(h.sent, [])
+})
+
+test('personal practice without an outline preserves the rating, note and attempt ID through a failed save', async () => {
+  const h = mount({ bound: 'work' })
+  const item = { id: 'qs-001', text: '如何处理队列积压？', mastery: 'weak' }
+  const note = '下次补充积压恢复的判断标准'
+  h.rpc['practice.get'] = () => ({ question: item.text, outline: '', answer: '', count: 0, previous: null, record: item })
+  let failed = false
+  h.rpc['practice.save'] = ({ result, note }) => {
+    if (!failed) { failed = true; throw new Error('写入失败') }
+    return { record: { ...item, mastery: 'ok' }, state: null, previous: { result, note }, count: 1 }
+  }
+  const { dialog, show } = await openPractice(h, 'mine', item)
+  assert.ok(visible(dialog, item.text))
+  await click(dialog, '我讲完了，看对照')
+  assert.deepEqual(h.calls.at(-1), { key: 'practice.get', questionId: item.id })
+  click(dialog, '漏了关键点')
+  const field = () => find(dialog(), n => n.type === 'textarea')
+  field().props.onChange({ target: { value: note } })
+  await click(dialog, '保存自评')
+  assert.match(find(dialog(), n => n.props?.role === 'alert').children.join(''), /写入失败/)
+  assert.equal(field().props.value, note)
+  const save = find(dialog(), n => n.children[0] === '保存自评')
+  assert.ok(save && !save.props.disabled)
+  save.props.onClick()
+  save.props.onClick()
+  await settle()
+  const saves = h.calls.filter(c => c.key === 'practice.save')
+  assert.equal(saves.length, 2)
+  assert.ok(saves[0].attemptId)
+  assert.deepEqual(saves[0], { key: 'practice.save', questionId: item.id, attemptId: saves[0].attemptId, result: 'partial', note })
+  assert.deepEqual(saves[1], saves[0])
+  assert.ok(visible(dialog, '再练一次'))
+  assert.ok(visible(show, '一般'))
+  assert.deepEqual(h.sent, [])
+  await click(dialog, 'AI 同类加练')
+  assert.deepEqual(h.sent, [['work', '/weakness-drill --similar ' + item.text]])
+})
+
+test('AI practice checks the model only on demand and keeps the saved round open for retry', async () => {
+  const groups = []
+  let checks = 0
+  const h = mount({ bound: 'work', models: { async catalog() {
+    checks++
+    return { ok: true, value: { groups } }
+  } } })
+  const item = { id: 'qs-02', text: '服务超时如何重试？', mastery: 'ok' }
+  h.rpc['practice.get'] = () => ({ record: item })
+  h.rpc['practice.save'] = () => ({ record: item, count: 1 })
+  const { dialog, questions } = await openPractice(h, 'mine', [item])
+  await click(dialog, '我讲完了，看对照')
+  click(dialog, '漏了关键点')
+  await click(dialog, '保存自评')
+  assert.equal(checks, 0)
+  await click(dialog, 'AI 同类加练')
+  assert.equal(checks, 1)
+  assert.deepEqual(h.sent, [])
+  assert.ok(questions().children[1])
+  assert.ok(visible(dialog, '再练一次'))
+  assert.match(find(dialog(), n => n.props?.role === 'alert').children.join(''), /模型/)
+  groups.push({ models: [{ id: 'demo' }] })
+  await click(dialog, 'AI 同类加练')
+  assert.deepEqual(h.sent, [['work', '/weakness-drill --similar ' + item.text]])
+  assert.equal(h.calls.filter(c => c.key === 'practice.save').length, 1)
+  assert.ok(!questions().children[1])
+})
+
+test('saving a preset updates the open bank once and repeating it starts a fresh round with hidden notes', async () => {
+  const h = mount()
+  const item = { id: 'golang-071', question: '什么是反射？', mastery: 'weak' }
+  const record = { id: 'qs-73', text: item.question, mastery: 'strong' }
+  const state = { recordId: record.id, mastery: record.mastery, inMine: true, practiced: true }
+  let previous = null
+  h.rpc['practice.get'] = () => ({ question: item.question, outline: '', answer: 'Go 反射', previous })
+  h.rpc['practice.save'] = ({ result, note }) => {
+    previous = { result, note }
+    return { record, state, previous, count: 1 }
+  }
+  const { dialog, show, mountRound } = await openPractice(h, 'preset', item)
+  await click(dialog, '我讲完了，看对照')
+  assert.ok(find(dialog(), n => n.children[0] === '保存自评').props.disabled)
+  click(dialog, '能独立讲清')
+  const note = '补一个具体类型的例子'
+  find(dialog(), n => n.type === 'textarea').props.onChange({ target: { value: note } })
+  await click(dialog, '保存自评')
+  const save = h.calls.find(c => c.key === 'practice.save')
+  assert.equal(save.bankId, 'golang')
+  assert.equal(save.questionId, item.id)
+  assert.equal(save.result, 'pass')
+  assert.ok(visible(show, '已补充 1 · 已练 1 · 真题出现 0 · 共 1 题'))
+  click(dialog, '再练一次')
+  const again = await mountRound()
+  assert.ok(visible(again, item.question))
+  assert.ok(!visible(again, note))
+  await click(again, '我讲完了，看对照')
+  assert.ok(visible(again, note))
+  assert.equal(h.calls.filter(c => c.key === 'practice.save').length, 1)
+  assert.deepEqual(h.sent, [])
+})
+
+test('skipping a question and changing to the next one only save the rated attempt', async () => {
+  const h = mount()
+  const first = { id: 'qs-001', text: '如何分片？', mastery: 'weak' }
+  const second = { id: 'qs-002', text: '如何扩容？', mastery: 'weak' }
+  const outline = '先评估读写比例和数据增长'
+  h.rpc['practice.get'] = () => ({ question: second.text, outline, answer: '', count: 0, previous: null, record: second })
+  h.rpc['practice.save'] = ({ result, note }) => ({ record: second, state: null, previous: { result, note }, count: 1 })
+  const { dialog, mountRound } = await openPractice(h, 'mine', [first, second])
+  click(dialog, '暂时跳过')
+  const next = await mountRound()
+  assert.ok(visible(next, second.text) && !visible(next, outline))
+  assert.deepEqual(h.calls.map(c => c.key), ['question.list'])
+  await click(next, '我讲完了，看对照')
+  assert.ok(visible(next, outline))
+  click(next, '没讲清')
+  await click(next, '保存自评')
+  click(next, '换一题')
+  const again = await mountRound()
+  assert.ok(visible(again, first.text) && !visible(again, outline))
+  const saves = h.calls.filter(c => c.key === 'practice.save')
+  assert.equal(saves.length, 1)
+  assert.equal(saves[0].questionId, second.id)
+  assert.equal(saves[0].result, 'fail')
+  assert.equal(saves[0].note, '')
+  assert.deepEqual(h.sent, [])
+})
+
+test('a question that leaves the mastery filter stays available until the learner closes the round', async () => {
+  const h = mount()
+  const first = { id: 'qs-001', text: '如何分片？', mastery: 'weak' }
+  const second = { id: 'qs-002', text: '如何扩容？', mastery: 'weak' }
+  h.rpc['practice.get'] = () => ({ question: first.text, record: first })
+  h.rpc['practice.save'] = () => ({ record: { ...first, mastery: 'strong' }, state: null, count: 1 })
+  const { dialog, mountRound, show } = await openPractice(h, 'mine', [first, second], { mineMastery: 'weak' })
+  assert.ok(visible(show, '从 2 题中抽一题'))
+  await click(dialog, '我讲完了，看对照')
+  click(dialog, '能独立讲清')
+  await click(dialog, '保存自评')
+  assert.ok(visible(show, first.text))
+  click(dialog, '再练一次')
+  const again = await mountRound()
+  assert.ok(visible(again, first.text))
+  click(again, '返回列表')
+  assert.ok(!visible(show, first.text))
+  assert.ok(visible(show, second.text))
+  assert.ok(!visible(show, '从 2 题中抽一题'))
+})
+
+test('pausing, resetting and expiring a quick timer never reveal the answer or record a practice', async () => {
+  const h = mount()
+  const { dialog } = await openPractice(h, 'preset', { id: 'golang-071', question: '什么是反射？', mastery: 'weak' })
+  const component = find(dialog(), n => n.type?.name === 'PracticeTimer')
+  const timer = h.render(component.type, component.props)
+  async function setClock(label) {
+    click(timer, label)
+    await h.mountView(timer)
+  }
+  assert.ok(visible(timer, '01:00'))
+  await setClock('开始计时')
+  await h.tick(15000)
+  assert.ok(visible(timer, '00:45'))
+  await setClock('暂停')
+  await h.tick(20000)
+  assert.ok(visible(timer, '00:45'))
+  await setClock('继续计时')
+  await h.tick(46000)
+  assert.ok(visible(timer, '00:00'))
+  await setClock('重新计时')
+  await h.tick(5000)
+  assert.ok(visible(timer, '00:55'))
+  await setClock('重置')
+  await h.tick(65000)
+  assert.ok(visible(timer, '01:00'))
+  assert.ok(visible(dialog, '我讲完了，看对照'))
+  assert.deepEqual(h.calls.map(c => c.key), ['preset.questions'])
+  assert.deepEqual(h.sent, [])
+})
+
+// Audio stays in memory. Microphone consent may arrive after cancellation or unmount.
+async function openVoicePractice(permission) {
+  const item = { id: 'qs-003', text: '如何判断死锁？', mastery: 'weak' }
+  const answer = '检查阻塞的协程'
+  const transcript = '我会先查看协程堆栈'
+  const voice = { seconds: 1, requests: [], urls: new Set(), timers: new Map() }
+  const track = { readyState: 'live', stop() { this.readyState = 'ended' } }
+  const browser = {
+    Blob, btoa,
+    navigator: { mediaDevices: { async getUserMedia(constraints) {
+      voice.requests.push(constraints)
+      await permission?.()
+      return { getTracks: () => [track] }
+    } } },
+    MediaRecorder: class {
+      static isTypeSupported() { return true }
+      mimeType = 'audio/webm'
+      start() { this.state = 'recording'; voice.recorder = this }
+      stop() {
+        this.state = 'inactive'
+        queueMicrotask(() => {
+          this.ondataavailable?.({ data: new Blob(['mock recording'], { type: this.mimeType }) })
+          this.onstop?.()
+        })
+      }
+    },
+    URL: {
+      createObjectURL(blob) {
+        assert.equal(blob.size, 'mock recording'.length)
+        voice.urls.add('blob:recording')
+        return 'blob:recording'
+      },
+      revokeObjectURL(url) { voice.urls.delete(url) },
+    },
+    OfflineAudioContext: class {
+      constructor(channels, _, sampleRate) { voice.decode = { channels, sampleRate } }
+      async decodeAudioData() {
+        const samples = new Float32Array(16000 * voice.seconds)
+        samples.set([0.5, -0.5])
+        return { numberOfChannels: 1, sampleRate: 16000, getChannelData: () => samples }
+      }
+    },
+    setTimeout(cb, ms) { voice.timers.set(cb, ms); return cb },
+    clearTimeout(cb) { voice.timers.delete(cb) },
+  }
+  const h = mount({ browser })
+  h.rpc['practice.get'] = () => ({ question: item.text, record: item, outline: answer })
+  h.rpc['practice.transcribe'] = () => ({ text: transcript })
+  h.rpc['practice.save'] = ({ result, note }) => ({ record: item, state: null, previous: { result, note }, count: 1 })
+  const { dialog, questions } = await openPractice(h, 'mine', item)
+  function exit() {
+    click(dialog, '返回列表')
+    assert.ok(!questions().children[1])
+    dialog.unmount()
+  }
+  return { h, voice, track, item, answer, transcript, dialog, exit }
+}
+
+test('text-only practice never requests microphone access even on a supported browser', async () => {
+  const { h, voice, dialog, item, answer, exit } = await openVoicePractice()
+  assert.ok(visible(dialog, item.text))
+  assert.ok(visible(dialog, '开始录音回答'))
+  await click(dialog, '我讲完了，看对照')
+  assert.ok(visible(dialog, answer))
+  click(dialog, '能独立讲清')
+  await click(dialog, '保存自评')
+  assert.ok(visible(dialog, '再练一次'))
+  exit()
+  assert.equal(voice.requests.length, 0)
+  assert.ok(!h.calls.some(c => c.key === 'practice.transcribe'))
+  assert.deepEqual(h.sent, [])
+})
+
+test('recording starts on demand and keeps audio and transcripts out of the rating', async () => {
+  const { h, voice, track, item, answer, transcript, dialog, exit } = await openVoicePractice()
+  assert.ok(visible(dialog, item.text))
+  assert.equal(voice.requests.length, 0)
+  assert.equal(voice.recorder, undefined)
+  click(dialog, '开始录音回答')
+  await settle()
+  assert.equal(voice.requests.length, 1)
+  assert.ok(voice.requests[0].audio)
+  assert.equal(voice.recorder.state, 'recording')
+  assert.deepEqual(h.calls.map(c => c.key), ['question.list'])
+  assert.ok(!visible(dialog, answer))
+  click(dialog, '结束录音，看对照')
+  await settle()
+  assert.equal(track.readyState, 'ended')
+  assert.equal(voice.recorder.state, 'inactive')
+  assert.equal(voice.timers.size, 0)
+  assert.ok(visible(dialog, answer))
+  assert.ok(visible(dialog, transcript))
+  assert.ok(voice.urls.has(find(dialog(), n => n.type === 'audio').props.src))
+  assert.deepEqual(voice.decode, { channels: 1, sampleRate: 16000 })
+  const transcriptions = h.calls.filter(c => c.key === 'practice.transcribe')
+  assert.equal(transcriptions.length, 1)
+  const pcm = Buffer.from(transcriptions[0].pcm, 'base64')
+  assert.equal(pcm.length, 32000)
+  assert.ok(Math.abs(pcm.readInt16LE(0) - 16384) <= 1)
+  assert.ok(Math.abs(pcm.readInt16LE(2) + 16384) <= 1)
+  assert.ok(!h.calls.some(c => c.key === 'practice.save'))
+  click(dialog, '漏了关键点')
+  await click(dialog, '保存自评')
+  const save = h.calls.find(c => c.key === 'practice.save')
+  assert.deepEqual(save, { key: 'practice.save', questionId: item.id, result: 'partial', note: '', attemptId: save.attemptId })
+  assert.deepEqual(h.sent, [])
+  exit()
+  assert.equal(voice.urls.size, 0)
+})
+
+test('denying microphone access keeps manual comparison and self-rating available', async () => {
+  const deny = () => { throw new DOMException('Permission denied', 'NotAllowedError') }
+  const { h, voice, dialog, answer } = await openVoicePractice(deny)
+  click(dialog, '开始录音回答')
+  await settle()
+  assert.equal(voice.requests.length, 1)
+  assert.equal(voice.recorder, undefined)
+  assert.ok(find(dialog(), n => n.props?.role === 'alert'))
+  await click(dialog, '我讲完了，看对照')
+  assert.ok(visible(dialog, answer))
+  click(dialog, '能独立讲清')
+  await click(dialog, '保存自评')
+  assert.equal(h.calls.find(c => c.key === 'practice.save').result, 'pass')
+  assert.ok(!h.calls.some(c => c.key === 'practice.transcribe'))
+  assert.deepEqual(h.sent, [])
+})
+
+test('leaving while recording discards the last chunk and releases the microphone', async () => {
+  const { h, voice, track, dialog, exit } = await openVoicePractice()
+  click(dialog, '开始录音回答')
+  await settle()
+  assert.equal(voice.recorder.state, 'recording')
+  exit()
+  await settle()
+  assert.equal(track.readyState, 'ended')
+  assert.equal(voice.recorder.state, 'inactive')
+  assert.equal(voice.timers.size, 0)
+  assert.equal(voice.urls.size, 0)
+  assert.deepEqual(h.calls.map(c => c.key), ['question.list'])
+})
+
+for (const action of ['cancel', 'exit']) {
+  test(`late microphone consent after ${action} releases the stream without recording`, async () => {
+    let grant
+    const permission = new Promise(resolve => { grant = resolve })
+    const { h, voice, track, dialog, exit } = await openVoicePractice(() => permission)
+    click(dialog, '开始录音回答')
+    await settle()
+    assert.equal(voice.requests.length, 1)
+    if (action === 'exit') exit()
+    else click(dialog, '取消')
+    grant()
+    await settle()
+    assert.equal(track.readyState, 'ended')
+    assert.equal(voice.recorder, undefined)
+    assert.deepEqual(h.calls.map(c => c.key), ['question.list'])
+    if (action === 'cancel') {
+      assert.ok(visible(dialog, '开始录音回答'))
+      assert.ok(visible(dialog, '我讲完了，看对照'))
+    }
+  })
+}
+
+test('the three-minute recording limit releases the microphone without saving a rating', async () => {
+  const { h, voice, track, dialog, exit } = await openVoicePractice()
+  click(dialog, '开始录音回答')
+  await settle()
+  const limit = [...voice.timers].find(([, ms]) => ms === 180000)
+  assert.ok(limit)
+  limit[0]()
+  await settle()
+  assert.equal(track.readyState, 'ended')
+  assert.equal(voice.recorder.state, 'inactive')
+  assert.ok(visible(dialog, '我讲完了，看对照'))
+  assert.ok(!h.calls.some(c => c.key === 'practice.get' || c.key === 'practice.save'))
+  assert.deepEqual(h.sent, [])
+  exit()
+})
+
+test('retrying transcription reuses the recording and sends no more than 20 seconds per clip', async () => {
+  const { h, voice, dialog, answer, exit } = await openVoicePractice()
+  voice.seconds = 21
+  h.rpc['practice.transcribe'] = () => { throw new Error('模型正在准备') }
+  click(dialog, '开始录音回答')
+  await settle()
+  click(dialog, '结束录音，看对照')
+  await settle()
+  assert.ok(visible(dialog, answer))
+  assert.ok(voice.urls.has(find(dialog(), n => n.type === 'audio').props.src))
+  const clips = []
+  h.rpc['practice.transcribe'] = ({ pcm }) => {
+    clips.push(Buffer.from(pcm, 'base64').length)
+    return { text: '回答第' + clips.length + '段' }
+  }
+  await click(dialog, '重试转写')
+  assert.equal(voice.requests.length, 1)
+  assert.equal(clips.length, 2)
+  assert.ok(clips.every(bytes => bytes > 0 && bytes <= 20 * 32000))
+  assert.equal(clips[0] + clips[1], voice.seconds * 32000)
+  assert.ok(visible(dialog, '回答第1段\n回答第2段'))
+  assert.equal(h.calls.filter(c => c.key === 'practice.get').length, 1)
+  assert.deepEqual(h.sent, [])
+  exit()
 })

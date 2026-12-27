@@ -168,6 +168,18 @@ test('commands hand prepared tasks to the active agent', async () => {
   // Weakness drill explains how to start when nothing has been collected yet.
   const drill = await byName['weakness-drill'].handler({ agent, rawInput: '' })
   assert.equal(drill.kind, 'error')
+
+  const question = '上午业务高峰，多台终端突然无法打印，你先做什么？'
+  const similar = await byName['weakness-drill'].handler({ agent, rawInput: '--similar ' + question })
+  assert.equal(similar.kind, 'success')
+  const prompt = followups.at(-1).content[0].text
+  assert.ok(prompt.includes(question))
+  assert.match(prompt, /第一题.*新场景/)
+  assert.match(prompt, /不要重复原题/)
+  assert.match(prompt, /2–3 题/)
+  assert.equal((await byName['weakness-drill'].handler({ agent, rawInput: '--similar' })).kind, 'error')
+  assert.equal((await byName['weakness-drill'].handler({ agent, rawInput: '库存回补' })).kind, 'success')
+  assert.match(followups.at(-1).content[0].text, /主题「库存回补」/)
 })
 
 test('RPC channel rejects non-owner peers and maps routes', async () => {

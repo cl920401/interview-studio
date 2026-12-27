@@ -302,6 +302,60 @@ window.__ModuleLoader__.load({
       'question.ignore': '不是同一题',
       'question.mergedNotice': '已合并「{title}」，真题证据已保留。',
       'question.ignoredNotice': '已忽略这个候选。',
+      'voice.direct': '开始录音回答',
+      'voice.asking': '正在等待麦克风权限…',
+      'voice.cancel': '取消',
+      'voice.recording': '正在录音，请说出你的回答。',
+      'voice.stopping': '正在准备回放…',
+      'voice.stop': '结束录音，看对照',
+      'voice.done': '录音已停止。讲完后可查看对照。',
+      'voice.privacy': '点上方按钮才开麦，最长录 3 分钟。可回听，DSH 主机本地转写。离开本轮即清除录音和转写。',
+      'voice.limit': '暂停只影响计时。60 秒提醒，3 分钟停止录音。',
+      'voice.pauseTimer': '暂停计时',
+      'voice.unsupported': '当前环境不支持录音。可用本机或 HTTPS 打开 DSH，或直接口述后自评。',
+      'voice.denied': '麦克风未获授权。可允许 DSH 使用麦克风后重试，或直接口述后自评。',
+      'voice.recorderError': '没有录到声音，请检查麦克风后重试，或直接口述后自评。',
+      'voice.playback': '我的回答',
+      'voice.transcribing': '正在用 DSH 本地语音识别转写…',
+      'voice.silence': '未识别到有效语音，可以先回听，或再练一次。',
+      'voice.asrError': '暂时无法转写，仍可回听和自评。{message}',
+      'voice.retry': '重试转写',
+      'voice.transcript': '语音转写，可能有误',
+      'quick.title': '单题速练',
+      'quick.time': '剩余时间',
+      'quick.pause': '暂停',
+      'quick.restart': '重新计时',
+      'quick.resume': '继续计时',
+      'quick.start': '开始计时',
+      'quick.reset': '重置',
+      'quick.timerHint': '也可以不开麦，直接口述后看对照。',
+      'quick.timeUp': '时间到了。可以继续讲，讲完再看对照。',
+      'quick.skip': '暂时跳过',
+      'quick.compare': '我讲完了，看对照',
+      'quick.previous': '已练 {count} 次 · 上次自评「{result}」',
+      'quick.reference': '预置参考答案',
+      'quick.followups': '常见追问',
+      'quick.criteria': '掌握标准',
+      'quick.noAnswer': '这道题还没有提纲或参考答案。可以直接自评，记下下次要补的内容。',
+      'quick.evaluate': '这次讲得怎么样？',
+      'quick.fail': '没讲清',
+      'quick.partial': '漏了关键点',
+      'quick.pass': '能独立讲清',
+      'quick.note': '下次要补什么（选填）',
+      'quick.noteHint': '再练这道题时，讲完后才会看到这条提醒。',
+      'quick.willAdd': '保存自评后，这道题会加入我的题库。',
+      'quick.discard': '不记录，再讲一次',
+      'quick.saving': '保存中…',
+      'quick.save': '保存自评',
+      'quick.saved': '自评已保存 · {mastery} · 已练 {count} 次',
+      'quick.again': '再练一次',
+      'quick.next': '换一题',
+      'quick.random': '从 {count} 题中抽一题',
+      'quick.back': '返回列表',
+      'quick.ai': 'AI 同类加练',
+      'quick.aiHint': '进入绑定会话，围绕这个主题另出 2–3 题。',
+      'quick.aiError': '未能发起同类加练。自评已保存，可稍后重试。',
+      'quick.noModel': '没有可用的聊天模型，请在 DSH 配置模型后重试。你仍可继续单题速练。',
       'question.drill': '练这题',
       'question.mineSearch': '搜索我的题目',
       'question.sourceAll': '全部',
@@ -454,6 +508,61 @@ window.__ModuleLoader__.load({
       'notice.noWorkspace': 'No workspace is available. Open or create a workspace in the sidebar, then try again.',
       'notice.sessionTimeout': 'Timed out creating a work session. Try again or open a session in the sidebar.',
       'notice.sessionBound': 'A new work session is now bound.',
+      'voice.direct': 'Record my answer',
+      'voice.asking': 'Waiting for microphone access…',
+      'voice.cancel': 'Cancel',
+      'voice.recording': 'Recording your answer.',
+      'voice.stopping': 'Preparing playback…',
+      'voice.stop': 'Stop and compare',
+      'voice.done': 'Recording stopped. Compare when ready.',
+      'voice.privacy': 'Tap to record up to 3 minutes. DSH transcribes on the host. Recording and transcript are discarded when you leave this round.',
+      'voice.limit': 'Pause affects the timer only. Recording stops after 3 minutes.',
+      'voice.pauseTimer': 'Pause timer',
+      'voice.unsupported': 'Recording is unavailable. Open DSH on localhost or HTTPS, or answer without recording.',
+      'voice.denied': 'Allow microphone access and retry, or practice without recording.',
+      'voice.recorderError': 'No recording. Check the microphone or practice without recording.',
+      'voice.playback': 'My answer',
+      'voice.transcribing': 'Transcribing on the DSH host…',
+      'voice.silence': 'No speech detected. Listen back or try again.',
+      'voice.asrError': 'Transcription unavailable. You can still listen and rate. {message}',
+      'voice.retry': 'Retry transcription',
+      'voice.transcript': 'Transcript may contain errors',
+      'quick.title': 'Quick practice',
+      'quick.time': 'Time remaining',
+      'quick.pause': 'Pause',
+      'quick.restart': 'Start over',
+      'quick.resume': 'Resume',
+      'quick.start': 'Start timer',
+      'quick.reset': 'Reset',
+      'quick.timerHint': 'You can answer without recording and compare when ready.',
+      'quick.timeUp': 'Time’s up. Finish your answer when you’re ready.',
+      'quick.skip': 'Skip',
+      'quick.compare': 'Compare my answer',
+      'quick.previous': 'Practiced {count} times · Last rating: {result}',
+      'quick.reference': 'Reference answer',
+      'quick.followups': 'Follow-up questions',
+      'quick.criteria': 'What to cover',
+      'quick.noAnswer': 'No outline or answer yet. Rate yourself and leave a reminder.',
+      'quick.evaluate': 'How did it go?',
+      'quick.fail': 'Not clear',
+      'quick.partial': 'Missed a point',
+      'quick.pass': 'Explained clearly',
+      'quick.note': 'Reminder for next time (optional)',
+      'quick.noteHint': 'Shown after your next answer to this question.',
+      'quick.willAdd': 'Saving also adds this question to your bank.',
+      'quick.discard': 'Retry without saving',
+      'quick.saving': 'Saving…',
+      'quick.save': 'Save rating',
+      'quick.saved': 'Saved · {mastery} · Practiced {count} times',
+      'quick.again': 'Try again',
+      'quick.next': 'Next question',
+      'quick.random': 'Pick one of {count}',
+      'quick.back': 'Back to list',
+      'quick.ai': 'AI practice',
+      'quick.aiHint': 'Ask for 2–3 related questions in the linked session.',
+      'quick.aiError': 'Could not start AI practice. Your rating is saved. Try again later.',
+      'quick.noModel': 'Set up a chat model in DSH and retry. Quick practice is still available.',
+      'question.drill': 'Practice',
       'notice.sessionRebind': 'Creating a new work session…',
       'notice.sessionOpenFailed': 'Could not open the work session: {message}',
       'session.label': 'Work session: {id}',
@@ -562,6 +671,41 @@ window.__ModuleLoader__.load({
 .ivw-catalog-banks{display:flex;flex-direction:column;gap:2px;padding:2px 8px 8px 24px}
 .ivw-catalog-banks .ivw-row{padding:7px 10px}
 .ivw-qrow{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivw-practice-row{display:flex;align-items:center;gap:10px;min-width:0}
+.ivw-practice-row>.ivw-row,.ivw-practice-row>.ivw-qrow{flex:1;min-width:0}
+.ivw-practice-row>.ivw-btn{flex:none}
+.ivw-practice{position:fixed;inset:0;margin:auto;width:min(640px,calc(100% - 28px));max-width:none;max-height:calc(100% - 40px);box-sizing:border-box;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:16px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;box-shadow:0 18px 72px #0003;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.ivw-practice::backdrop{background:rgba(12,16,22,.55);backdrop-filter:blur(3px)}
+.ivw-practice-top{position:sticky;top:0;z-index:1;padding:14px 22px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base)}
+.ivw-practice-body{padding:22px;gap:14px}
+.ivw-practice h2{font-size:clamp(17px,2.2vw,21px);line-height:1.5;font-weight:600;white-space:pre-wrap;margin:0 0 6px}
+.ivw-practice .ivw-md h2{font-size:16px}
+.ivw-clock{font-size:40px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;margin-right:12px;letter-spacing:-1px}
+.ivw-clock-bar{display:block;appearance:none;height:4px;width:100%;border:0;border-radius:4px;overflow:hidden;accent-color:var(--dsw-alias-brand-primary)}
+.ivw-clock-bar::-webkit-progress-bar{background:var(--dsw-alias-bg-layer-2)}
+.ivw-clock-bar::-webkit-progress-value{background:var(--dsw-alias-brand-primary)}
+.ivw-rating{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ivw-rating button[aria-pressed=true]{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
+.ivw-practice-note{min-height:62px;resize:vertical}
+.ivw-practice-material{max-height:32vh;overflow:auto;padding:12px 14px;background:var(--dsw-alias-bg-layer-1);border-radius:10px}
+.ivw-practice-ref>summary{cursor:pointer;font-weight:600;padding:4px 0}
+.ivw-voice audio{width:100%;height:40px}
+.ivw-voice .ivw-quote{white-space:pre-wrap;max-height:22vh;overflow:auto}
+.ivw-recording{display:flex;align-items:center;gap:8px;font-weight:600}
+.ivw-recording:before{content:"";width:10px;height:10px;border-radius:50%;background:#e44635}
+.ivw-practice-ai{border-top:1px solid var(--dsw-alias-border-l1);padding-top:12px}
+@media(max-width:620px){
+.ivw-practice-row{gap:7px;align-items:flex-start}
+.ivw-practice-row>.ivw-qrow{flex-wrap:wrap;gap:5px}
+.ivw-practice-row .ivw-qtext{flex-basis:100%;order:-1}
+.ivw-practice-row .ivw-row{flex-wrap:wrap}
+.ivw-practice-row .ivw-row-main{flex-basis:100%}
+.ivw-practice-row .ivw-row-title{white-space:normal;overflow-wrap:anywhere}
+.ivw-practice-body,.ivw-practice-top{padding:14px}
+.ivw-rating{gap:5px}
+.ivw-rating .ivw-btn{padding:9px 3px;font-size:12px}
+.ivw-clock{font-size:34px;margin-right:4px}
+}
 .ivw-qnum{flex:none;min-width:34px;font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;padding-top:2px}
 .ivw-qtext{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
 .ivw-toggle{flex:none;color:var(--dsw-alias-label-secondary);padding-top:1px}
@@ -1989,7 +2133,370 @@ window.__ModuleLoader__.load({
       return data
     }
 
+    // Keep the list mounted behind a native modal so returning preserves scroll, filters and loaded pages.
+    // Convert each answer in the browser. Send only bounded chunks to DSH's local recognizer.
+    function encodePcm(samples) {
+      const bytes = new Uint8Array(samples.length * 2)
+      const pcm = new DataView(bytes.buffer)
+      for (let i = 0; i < samples.length; i++) {
+        pcm.setInt16(i * 2, Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32768))), true)
+      }
+      let binary = ''
+      for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+      return window.btoa(binary)
+    }
+
+    // Prefer a short pause near the cut so we don't split a spoken word at 20 seconds.
+    function voiceChunkEnd(samples, offset) {
+      const end = offset + 20 * 16000
+      if (end >= samples.length) return samples.length
+      let quietest = Infinity
+      let cut = end
+      for (let i = end - 800; i >= end - 32000; i -= 800) {
+        let power = 0
+        for (let j = i; j < i + 800; j++) power += samples[j] * samples[j]
+        if (power < quietest) { quietest = power; cut = i + 400 }
+      }
+      return cut
+    }
+
+    function usePracticeVoice(compare) {
+      const current = useRef(null)
+      const [mode, setMode] = useState('idle')
+      const [error, setError] = useState('')
+      const [url, setUrl] = useState('')
+      const [transcript, setTranscript] = useState('')
+      const [recognizing, setRecognizing] = useState(false)
+
+      const releaseMic = session => {
+        if (session.timer) window.clearTimeout(session.timer)
+        for (const track of session.stream?.getTracks() ?? []) track.stop()
+        session.stream = null
+      }
+      const dispose = () => {
+        const session = current.current
+        if (!session) return
+        current.current = null
+        if (session.recorder?.state === 'recording') session.recorder.stop()
+        releaseMic(session)
+        if (session.url) window.URL.revokeObjectURL(session.url)
+      }
+      useEffect(() => dispose, [])
+      const cancel = () => {
+        dispose()
+        setMode('idle')
+      }
+      const fail = (session, message) => {
+        if (session !== current.current) return
+        cancel()
+        setError(message)
+      }
+      const transcribe = async session => {
+        if (!session?.blob || session.reading) return
+        session.reading = true
+        setRecognizing(true)
+        setError('')
+        try {
+          const context = new window.OfflineAudioContext(1, 1, 16000)
+          const audio = await context.decodeAudioData(await session.blob.arrayBuffer())
+          const samples = audio.getChannelData(0)
+          const lines = []
+          let pos = 0
+          while (pos < samples.length && current.current === session) {
+            const end = voiceChunkEnd(samples, pos)
+            const { text } = await call('practice.transcribe', { pcm: encodePcm(samples.subarray(pos, end)) })
+            if (text?.trim()) lines.push(text.trim())
+            pos = end
+          }
+          if (current.current !== session) return
+          setTranscript(lines.join('\n'))
+          if (!lines.length) setError(t('voice.silence'))
+        } catch (err) {
+          if (current.current === session) setError(t('voice.asrError', { message: messageOf(err) }))
+        } finally {
+          session.reading = false
+          if (current.current === session) setRecognizing(false)
+        }
+      }
+
+      const finish = (session, reveal) => {
+        if (!session || current.current !== session || session.recorder?.state !== 'recording') return
+        session.reveal = reveal
+        setMode('stopping')
+        session.recorder.stop()
+        releaseMic(session)
+      }
+      const record = async session => {
+        setMode('asking')
+        try {
+          const stream = await window.navigator.mediaDevices.getUserMedia({
+            audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+          })
+          session.stream = stream
+          if (current.current !== session) { releaseMic(session); return }
+          const recorder = new window.MediaRecorder(stream)
+          session.recorder = recorder
+          const parts = []
+          recorder.ondataavailable = event => { if (event.data.size) parts.push(event.data) }
+          recorder.onerror = () => fail(session, t('voice.recorderError'))
+          recorder.onstop = () => {
+            if (session !== current.current) return
+            releaseMic(session)
+            if (!parts.length) { fail(session, t('voice.recorderError')); return }
+            session.blob = new window.Blob(parts, { type: recorder.mimeType || parts[0].type })
+            session.url = window.URL.createObjectURL(session.blob)
+            setUrl(session.url)
+            setMode('done')
+            void transcribe(session)
+            if (session.reveal) void compare()
+          }
+          recorder.start()
+          session.timer = window.setTimeout(() => finish(session, false), 180000)
+          setMode('recording')
+        } catch (err) {
+          fail(session, t(err?.name === 'NotAllowedError' ? 'voice.denied' : 'voice.recorderError'))
+        }
+      }
+      const start = () => {
+        if (current.current) return
+        setError('')
+        if (!window.navigator?.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+          setError(t('voice.unsupported'))
+          return
+        }
+        const session = {}
+        current.current = session
+        void record(session)
+      }
+      return { mode, url, transcript, recognizing, error, start, cancel,
+        stop: () => finish(current.current, true), retry: () => transcribe(current.current) }
+    }
+
+
+    function PracticeTimer({ recording }) {
+      const [remaining, setRemaining] = useState(60000)
+      const [deadline, setDeadline] = useState(0)
+      useEffect(() => {
+        if (recording) { setRemaining(60000); setDeadline(Date.now() + 60000) }
+      }, [recording])
+      useEffect(() => {
+        if (!deadline) return
+        const tick = () => {
+          const ms = Math.max(0, deadline - Date.now())
+          setRemaining(ms)
+          if (!ms) setDeadline(0)
+        }
+        const timer = setInterval(tick, 200)
+        return () => clearInterval(timer)
+      }, [deadline])
+      const toggle = () => {
+        if (deadline) {
+          setRemaining(Math.max(0, deadline - Date.now()))
+          setDeadline(0)
+        } else {
+          const ms = remaining || 60000
+          setRemaining(ms)
+          setDeadline(Date.now() + ms)
+        }
+      }
+      const seconds = Math.ceil(remaining / 1000)
+      const label = deadline ? 'pause' : !seconds ? 'restart' : remaining < 60000 ? 'resume' : 'start'
+      return h('div', { className: 'ivw-section' },
+        h('div', { className: 'ivw-actions' },
+          h('span', { className: 'ivw-clock', role: 'timer' }, seconds === 60 ? '01:00' : '00:' + String(seconds).padStart(2, '0')),
+          h(Button, { onClick: toggle }, t(recording && deadline ? 'voice.pauseTimer' : 'quick.' + label)),
+          h(Button, { onClick: () => { setDeadline(0); setRemaining(60000) } }, t('quick.reset'))),
+        h('progress', { className: 'ivw-clock-bar', max: 60, value: seconds, 'aria-label': t('quick.time') }),
+        h('div', { className: 'ivw-hint', role: 'status' }, t(!seconds ? 'quick.timeUp' : recording ? 'voice.limit' : 'quick.timerHint')))
+    }
+
+    const randomItem = items => items[Math.floor(Math.random() * items.length)]
+    const practiceButton = onClick => h(Button, { small: true, onClick }, t('question.drill'))
+    async function drillTopic(question, send, notify) {
+      try {
+        // DSH can accept a slash command even when the subsequent model turn cannot start.
+        const catalog = await clientCtx.get('remote.models')?.catalog()
+        if (catalog && (!catalog.ok || !catalog.value?.groups?.some(group => group.models?.length))) {
+          throw new Error(t('quick.noModel'))
+        }
+        return await send('/weakness-drill --similar ' + question.replace(/\s+/g, ' ').trim())
+      } catch (err) {
+        if (!notify) throw err
+        notify({ tone: 'error', text: messageOf(err) })
+        return null
+      }
+    }
+
+    function PracticeDialog({ target, onSaved, close, restart, next, send }) {
+      const dialog = useRef(null)
+      const pending = useRef(false)
+      const [attemptId] = useState(() => globalThis.crypto?.randomUUID?.()
+        ?? 'quick-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2))
+      const [phase, setPhase] = useState('speak')
+      const [data, setData] = useState(null)
+      const [result, setResult] = useState('')
+      const [note, setNote] = useState('')
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState(false)
+      const { ref, question, source } = target
+      useEffect(() => {
+        const node = dialog.current
+        node?.showModal()
+        return () => node?.close()
+      }, [])
+
+      const request = async task => {
+        if (pending.current) return
+        pending.current = true
+        setBusy(true)
+        setError('')
+        try {
+          await task()
+        } catch (err) {
+          setError(messageOf(err))
+        } finally {
+          pending.current = false
+          setBusy(false)
+        }
+      }
+      const compare = () => request(async () => {
+        setPhase('compare')
+        setData(await call('practice.get', ref))
+      })
+      const voice = usePracticeVoice(compare)
+      const save = () => request(async () => {
+        const saved = await call('practice.save', { ...ref, result, note: note.trim(), attemptId })
+        setData(saved)
+        setPhase('saved')
+        onSaved(saved)
+      })
+      const more = () => request(async () => {
+        if (await drillTopic(question, send) === null) setError(t('quick.aiError'))
+        else close()
+      })
+      const compareSection = (label, value) => {
+        const text = Array.isArray(value) ? value.join('\n') : value
+        return typeof text === 'string' && text.trim() ? h('div', { className: 'ivw-practice-material' },
+          h('div', { className: 'ivw-section-title' }, label), h(Markdown, { text })) : null
+      }
+      let body
+      if (phase === 'speak') {
+        const idle = voice.mode === 'idle'
+        const canCompare = idle || voice.mode === 'done'
+        const recording = voice.mode === 'recording'
+        body = h('div', { className: 'ivw-section' },
+          idle && h('div', { className: 'ivw-actions' },
+            h(Button, { tone: 'primary', onClick: voice.start }, t('voice.direct'))),
+          h('div', { className: recording ? 'ivw-recording' : 'ivw-hint', role: 'status' },
+            t(idle ? 'voice.privacy' : 'voice.' + voice.mode)),
+          (canCompare || recording) && h(PracticeTimer, { recording }),
+          h('div', { className: 'ivw-actions' },
+            next && canCompare && h(Button, { onClick: next }, t('quick.skip')),
+            h('span', { className: 'ivw-spacer' }),
+            recording ? h(Button, { tone: 'primary', onClick: voice.stop }, t('voice.stop'))
+              : canCompare ? h(Button, { onClick: compare }, t('quick.compare'))
+                : voice.mode !== 'stopping' && h(Button, { onClick: voice.cancel }, t('voice.cancel'))))
+      } else if (!data) {
+        body = error ? h(Button, { onClick: compare }, t('question.retry'))
+          : h('div', { className: 'ivw-hint', role: 'status' }, t('state.loading'))
+      } else if (phase === 'compare') {
+        body = h('div', { className: 'ivw-section' },
+          data.previous && h('div', { className: 'ivw-quote' },
+            h('div', null, t('quick.previous', { count: data.count, result: t('quick.' + data.previous.result) })),
+            data.previous.note),
+          compareSection(t('question.myOutline'), data.outline),
+          data.answer && h('details', { className: 'ivw-practice-ref', open: !data.outline },
+            h('summary', null, t('quick.reference')),
+            h('div', { className: 'ivw-practice-material' }, h(Markdown, { text: data.answer }))),
+          compareSection(t('quick.followups'), data.followups),
+          compareSection(t('quick.criteria'), data.criteria),
+          !data.outline && !data.answer && h('div', { className: 'ivw-hint' }, t('quick.noAnswer')),
+          h('div', { className: 'ivw-section-title' }, t('quick.evaluate')),
+          h('div', { className: 'ivw-rating', role: 'group', 'aria-label': t('quick.evaluate') },
+            ['fail', 'partial', 'pass'].map(key => h('button', {
+              key, type: 'button', className: 'ivw-btn', 'aria-pressed': key === result, disabled: busy,
+              onClick: () => setResult(key),
+            }, t('quick.' + key)))),
+          h('label', { className: 'ivw-field' },
+            h('span', { className: 'ivw-field-label' }, t('quick.note')),
+            h('textarea', { className: 'ivw-textarea ivw-practice-note', rows: 2, maxLength: 500, disabled: busy,
+              value: note, onChange: e => setNote(e.target.value), placeholder: t('quick.noteHint') })),
+          ref.bankId && !data.record && h('div', { className: 'ivw-hint' }, t('quick.willAdd')),
+          h('div', { className: 'ivw-actions' },
+            h(Button, { disabled: busy, onClick: restart }, t('quick.discard')),
+            h('span', { className: 'ivw-spacer' }),
+            h(Button, { tone: 'primary', disabled: !result || busy, onClick: save }, t(busy ? 'quick.saving' : 'quick.save'))))
+      } else {
+        body = h('div', { className: 'ivw-section' },
+          h('div', { className: 'ivw-card', role: 'status' },
+            h('div', { className: 'ivw-section-title' }, t('quick.saved', {
+              count: data.count, mastery: t('mastery.' + data.record.mastery),
+            })),
+            data.previous?.note && h('div', { className: 'ivw-quote' }, data.previous.note)),
+          h('div', { className: 'ivw-actions' },
+            h(Button, { disabled: busy, onClick: restart }, t('quick.again')),
+            next && h(Button, { disabled: busy, tone: 'primary', onClick: next }, t('quick.next'))),
+          h('div', { className: 'ivw-actions ivw-practice-ai' },
+            h(Button, { small: true, disabled: busy, onClick: more }, t('quick.ai')),
+            h('span', { className: 'ivw-hint' }, t('quick.aiHint'))))
+      }
+      return h('dialog', {
+        ref: dialog, className: 'ivw-practice', 'aria-labelledby': 'ivw-practice-question',
+        onCancel: event => { event.preventDefault(); if (!busy) close() },
+      },
+      h('div', { className: 'ivw-section-head ivw-practice-top' },
+        h('div', { className: 'ivw-section-title' }, t('quick.title')),
+        h('span', { className: 'ivw-spacer' }),
+        h(Button, { small: true, onClick: close, disabled: busy }, t('quick.back'))),
+      h('div', { className: 'ivw-section ivw-practice-body' },
+        source && h('div', { className: 'ivw-hint' }, source),
+        h('h2', { id: 'ivw-practice-question' }, question),
+        voice.url && h('div', { className: 'ivw-section ivw-voice' },
+          h('div', { className: 'ivw-section-title' }, t('voice.playback')),
+          h('audio', { controls: true, src: voice.url, 'aria-label': t('voice.playback') }),
+          voice.recognizing && h('div', { className: 'ivw-hint', role: 'status' }, t('voice.transcribing')),
+          voice.transcript && h('div', null,
+            h('div', { className: 'ivw-hint' }, t('voice.transcript')),
+            h('div', { className: 'ivw-quote' }, voice.transcript))),
+        voice.error && h('div', { className: 'ivw-notice is-error', role: 'alert' },
+          h('span', { className: 'ivw-notice-text' }, voice.error),
+          voice.url && h(Button, { small: true, onClick: voice.retry }, t('voice.retry'))),
+        body,
+        error && h('div', { role: 'alert', className: 'ivw-notice is-error' }, error)))
+    }
+
+    // Rate the same item repeatedly without dropping it from a filtered practice round.
+    function finishFilteredRound(setList, mastery) {
+      if (!mastery) return
+      setList(prev => {
+        const items = prev.items.filter(item => item.mastery === mastery)
+        return { ...prev, items, total: prev.total - (prev.items.length - items.length) }
+      })
+    }
+
     function QuestionTab({ data, sessionId, send, refresh, notify, busy, run, openTab }) {
+      const [round, setRound] = useState(null)
+      const practice = (items, selected, update, { bankId, bankTitle, finish } = {}) => {
+        const targets = items.map(item => {
+          const bank = bankId || item.bankId
+          return {
+            ref: bank ? { bankId: bank, questionId: item.questionId || item.id } : { questionId: item.id },
+            question: bank ? item.question : item.text,
+            source: [...new Set([item.bankTitle || bankTitle || item.preset?.bankTitle, item.sectionTitle || item.section || item.category])].filter(Boolean).join(' · '),
+          }
+        })
+        setRound({ targets, index: items.indexOf(selected), update, finish, key: 0 })
+      }
+      const target = round?.targets[round.index]
+      const advance = offset => setRound(prev => ({
+        ...prev, index: (prev.index + offset) % prev.targets.length, key: prev.key + 1,
+      }))
+      const saved = data => {
+        const preset = data.record.preset
+        if (preset) ANSWER_CACHE.delete(answerKey(preset.bankId, preset.questionId))
+        round.update(target.ref, data)
+        void refresh()
+      }
       const [view, setView] = useState(() => ({ ...QUESTION_UI.view }))
       const patchView = useCallback(patch => {
         setView(prev => {
@@ -2008,14 +2515,19 @@ window.__ModuleLoader__.load({
       const openSearch = useCallback(query => patchView({ mode: 'search', searchQuery: query }), [patchView])
 
       let body
-      if (view.mode === 'bank') body = h(BankView, { view, patchView, notify, refresh, send, busy, run, goHome })
-      else if (view.mode === 'mine') body = h(MineView, { view, patchView, notify, refresh, send, busy, run, goHome, openBank })
-      else if (view.mode === 'search') body = h(SearchView, { view, patchView, openBank, openMine, goHome })
-      else body = h(HomeView, { patchView, openBank, openMine, openTab, refresh })
-      return h('div', { className: 'ivw-section' }, body)
+      if (view.mode === 'bank') body = h(BankView, { practice, view, patchView, notify, refresh, send, busy, run, goHome })
+      else if (view.mode === 'mine') body = h(MineView, { practice, view, patchView, notify, refresh, send, busy, run, goHome, openBank })
+      else if (view.mode === 'search') body = h(SearchView, { practice, view, patchView, openBank, openMine, goHome })
+      else body = h(HomeView, { practice, patchView, openBank, openMine, openTab, refresh })
+      return h('div', { className: 'ivw-section' }, body,
+        round && h(PracticeDialog, {
+          key: round.key, target, send, onSaved: saved,
+          close: () => { round.finish?.(); setRound(null) }, restart: () => advance(0),
+          next: round.targets.length > 1 ? () => advance(1) : null,
+        }))
     }
 
-    function HomeView({ patchView, openBank, openMine, openTab, refresh }) {
+    function HomeView({ practice, patchView, openBank, openMine, openTab, refresh }) {
       const [data, setData] = useState({ loading: true, error: null, recommend: null, presets: null, mine: null })
       const [searchText, setSearchText] = useState('')
       const [openGroup, setOpenGroup] = useState(QUESTION_UI.view.groupOpen || '')
@@ -2115,6 +2627,11 @@ window.__ModuleLoader__.load({
             ? t('question.bankStatsShort', { mine: bank.inMine, practiced: bank.practiced })
             : t('question.bankOpen'))))))
 
+      const updateMine = (_, saved) => setData(prev => ({
+        ...prev, mine: {
+          ...prev.mine, items: prev.mine.items.map(item => item.id === saved.record.id ? saved.record : item),
+        },
+      }))
       const mineSection = mine && mine.total > 0
         ? h('div', { className: 'ivw-section' },
           h('div', { className: 'ivw-section-head' },
@@ -2122,18 +2639,20 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ivw-hint' }, `${mine.total}`),
             h('span', { className: 'ivw-spacer' }),
             h(Button, { small: true, onClick: () => openMine() }, t('question.viewAll'))),
-          mine.items.map(item => h('button', {
-            key: item.id, type: 'button', className: 'ivw-row',
-            onClick: () => openMine({ mineExpandedId: item.id }),
-          },
-          h('div', { className: 'ivw-row-main' },
-            h('div', { className: 'ivw-row-title' }, item.text),
-            h('div', { className: 'ivw-row-sub' }, [
-              item.preset ? item.preset.bankTitle : t('question.origin' + (item.origin || 'manual').replace(/^./, c => c.toUpperCase())),
-              (item.companies ?? []).join(' / '),
-            ].filter(Boolean).join(' · '))),
-          item.preset ? h(Badge, { tone: ' is-busy' }, t('question.answerLinked')) : null,
-          h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)))))
+          mine.items.map(item => h('div', { key: item.id, className: 'ivw-practice-row' },
+            h('button', {
+              type: 'button', className: 'ivw-row',
+              onClick: () => openMine({ mineExpandedId: item.id }),
+            },
+            h('div', { className: 'ivw-row-main' },
+              h('div', { className: 'ivw-row-title' }, item.text),
+              h('div', { className: 'ivw-row-sub' }, [
+                item.preset ? item.preset.bankTitle : t('question.origin' + (item.origin || 'manual').replace(/^./, c => c.toUpperCase())),
+                (item.companies ?? []).join(' / '),
+              ].filter(Boolean).join(' · '))),
+            item.preset ? h(Badge, { tone: ' is-busy' }, t('question.answerLinked')) : null,
+            h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))),
+            practiceButton(() => practice(mine.items, item, updateMine)))))
         : null
 
       const catalog = h('div', { className: 'ivw-section' },
@@ -2170,7 +2689,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'ivw-section' }, searchBar, resumeCard, continueCard, recSection, mineSection, catalog)
     }
 
-    function SearchView({ view, patchView, openBank, openMine, goHome }) {
+    function SearchView({ practice, view, patchView, openBank, openMine, goHome }) {
       const query = view.searchQuery || ''
       const [input, setInput] = useState(query)
       const [state, setState] = useState({ loading: true, error: null, mine: [], mineTotal: 0, preset: [], presetTotal: 0, truncated: false })
@@ -2232,29 +2751,36 @@ window.__ModuleLoader__.load({
             h(Button, { small: true, onClick: () => { void search() } }, t('question.retry'))))
       }
       const none = state.mine.length === 0 && state.preset.length === 0
-      const mineRows = state.mine.map(item => h('button', {
-        key: item.id,
-        type: 'button',
-        className: 'ivw-row',
-        onClick: () => openMine({ mineQuery: query, mineExpandedId: item.id }),
-      },
-      h('div', { className: 'ivw-row-main' },
-        h('div', { className: 'ivw-row-title' }, item.text),
-        h('div', { className: 'ivw-row-sub' }, [item.preset ? item.preset.bankTitle : null, item.category].filter(Boolean).join(' · '))),
-      item.preset ? h(Badge, { tone: ' is-busy' }, t('question.answerLinked')) : null,
-      h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))))
+      const updateHit = (_, saved) => setState(prev => ({
+        ...prev,
+        mine: prev.mine.map(item => item.id === saved.record.id ? saved.record : item),
+        preset: prev.preset.map(item => item.bankId === saved.record.preset?.bankId && item.questionId === saved.record.preset?.questionId
+          ? { ...item, ...saved.state } : item),
+      }))
+      const mineRows = state.mine.map(item => h('div', { key: item.id, className: 'ivw-practice-row' },
+        h('button', {
+          type: 'button',
+          className: 'ivw-row',
+          onClick: () => openMine({ mineQuery: query, mineExpandedId: item.id }),
+        },
+        h('div', { className: 'ivw-row-main' },
+          h('div', { className: 'ivw-row-title' }, item.text),
+          h('div', { className: 'ivw-row-sub' }, [item.preset ? item.preset.bankTitle : null, item.category].filter(Boolean).join(' · '))),
+        item.preset ? h(Badge, { tone: ' is-busy' }, t('question.answerLinked')) : null,
+        h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery))),
+        practiceButton(() => practice(state.mine, item, updateHit))))
 
-      const presetRows = state.preset.map(item => h('button', {
-        key: `${item.bankId}:${item.questionId}`,
-        type: 'button',
-        className: 'ivw-row',
-        onClick: () => openBank(item.bankId, { bankQuery: item.question, expandedId: item.questionId }),
-      },
-      h('div', { className: 'ivw-row-main' },
-        h('div', { className: 'ivw-row-title' }, item.question),
-        h('div', { className: 'ivw-row-sub' }, `${item.bankTitle} · ${item.section}`),
-        item.excerpt ? h('div', { className: 'ivw-row-sub', style: { whiteSpace: 'normal' } }, item.excerpt) : null),
-      h(Badge, { tone: '' }, t('mastery.' + item.mastery))))
+      const presetRows = state.preset.map(item => h('div', { key: answerKey(item.bankId, item.questionId), className: 'ivw-practice-row' },
+        h('button', {
+          type: 'button',
+          className: 'ivw-row',
+          onClick: () => openBank(item.bankId, { bankQuery: item.question, expandedId: item.questionId }),
+        },
+        h('div', { className: 'ivw-row-main' },
+          h('div', { className: 'ivw-row-title' }, item.question),
+          h('div', { className: 'ivw-row-sub' }, `${item.bankTitle} · ${item.section}`)),
+        h(Badge, { tone: '' }, t('mastery.' + item.mastery))),
+        practiceButton(() => practice(state.preset, item, updateHit))))
 
       const mineBlock = state.mine.length > 0
         ? h('div', { className: 'ivw-section' },
@@ -2287,7 +2813,7 @@ window.__ModuleLoader__.load({
         moreBlock)
     }
 
-    function BankView({ view, patchView, notify, refresh, send, busy, run, goHome }) {
+    function BankView({ practice, view, patchView, notify, refresh, send, busy, run, goHome }) {
       const { bankId, section, bankMastery, bankQuery, expandedId } = view
       const [list, setList] = useState({
         loading: true, error: null, bank: null, sections: [], items: [], total: 0, allTotal: 0, truncated: false,
@@ -2411,17 +2937,11 @@ window.__ModuleLoader__.load({
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
       }
 
-      const drill = async item => {
-        if (localBusy !== '') return
-        setLocalBusy(item.id)
-        try {
-          if (!item.inMine) {
-            const result = await call('preset.supplement', { bankId, questionId: item.id })
-            applyPresetState(item.id, result)
-            await refresh()
-          }
-          await run(() => send(`/weakness-drill ${item.question.slice(0, 80)}`))
-        } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
+      const startPractice = item => {
+        patchView({ expandedId: '' })
+        practice(list.items, item, (ref, saved) => applyPresetState(ref.questionId, saved), {
+          bankId, bankTitle: list.bank.title, finish: () => finishFilteredRound(setList, bankMastery),
+        })
       }
 
       const back = () => {
@@ -2443,6 +2963,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ivw-tab-actions' },
           h(Button, { small: true, onClick: back }, t('question.bankBack')),
           h('span', { className: 'ivw-spacer' }),
+          list.items.length > 1 && h(Button, { small: true, onClick: () => startPractice(randomItem(list.items)) }, t('quick.random', { count: list.items.length })),
           h('span', { className: 'ivw-hint' }, bank.group)),
         h('div', { className: 'ivw-card' },
           h('div', { className: 'ivw-card-top' },
@@ -2489,16 +3010,18 @@ window.__ModuleLoader__.load({
             const isOpen = expandedId === item.id
             const answerData = answer.id === item.id ? answer.data : null
             return h('div', { key: item.id, className: 'ivw-card' + (isOpen ? ' is-open' : '') },
-              h('button', {
-                type: 'button', className: 'ivw-qrow', 'aria-expanded': isOpen,
-                onClick: () => patchView({ expandedId: isOpen ? '' : item.id }),
-              },
-              h('span', { className: 'ivw-qnum' }, `#${item.number}`),
-              h('span', { className: 'ivw-qtext' }, item.question),
-              item.inMine ? h('span', { className: 'ivw-tag' }, t('question.supplementedShort')) : null,
-              item.hasRealEvidence ? h('span', { className: 'ivw-tag' }, t('question.askedShort', { count: item.askedCount })) : null,
-              h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)),
-              h('span', { className: 'ivw-toggle', 'aria-hidden': true }, isOpen ? '▾' : '▸')),
+              h('div', { className: 'ivw-practice-row' },
+                h('button', {
+                  type: 'button', className: 'ivw-qrow', 'aria-expanded': isOpen,
+                  onClick: () => patchView({ expandedId: isOpen ? '' : item.id }),
+                },
+                h('span', { className: 'ivw-qnum' }, `#${item.number}`),
+                h('span', { className: 'ivw-qtext' }, item.question),
+                item.inMine ? h('span', { className: 'ivw-tag' }, t('question.supplementedShort')) : null,
+                item.hasRealEvidence ? h('span', { className: 'ivw-tag' }, t('question.askedShort', { count: item.askedCount })) : null,
+                h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)),
+                h('span', { className: 'ivw-toggle', 'aria-hidden': true }, isOpen ? '▾' : '▸')),
+                practiceButton(() => startPractice(item))),
               isOpen ? h('div', { className: 'ivw-answer' },
                 answer.id === item.id && answer.loading ? h('div', { className: 'ivw-hint' }, t('question.answerLoading'))
                   : answer.id === item.id && answer.error ? h('div', { className: 'ivw-notice is-error', role: 'alert' },
@@ -2519,7 +3042,8 @@ window.__ModuleLoader__.load({
                         h('span', { className: 'ivw-spacer' }),
                         item.inMine ? h('span', { className: 'ivw-hint' }, t('question.supplemented')) : h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void supplement(item) } }, t('question.supplement')),
                         item.inMine ? h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void removeFromMine(item) } }, t('question.removeMine')) : null,
-                        h(Button, { small: true, tone: 'primary', disabled: localBusy === item.id, onClick: () => { void drill(item) } }, localBusy === item.id ? t('preset.working') : t('question.drill'))))
+                        h(Button, { small: true, disabled: busy, onClick: () => run(() => drillTopic(item.question, send, notify)) }, t('quick.ai'))),
+                      h('div', { className: 'ivw-hint' }, t('quick.aiHint')))
                     : h('div', { className: 'ivw-hint' }, t('question.answerLoading'))) : null)
           }),
         list.truncated ? h('div', { className: 'ivw-actions' },
@@ -2527,7 +3051,7 @@ window.__ModuleLoader__.load({
           h('span', { className: 'ivw-hint' }, `${list.items.length} / ${list.total}`)) : null)
     }
 
-    function MineView({ view, patchView, notify, refresh, send, busy, run, goHome, openBank }) {
+    function MineView({ practice, view, patchView, notify, refresh, send, busy, run, goHome, openBank }) {
       const [input, setInput] = useState(view.mineQuery || '')
       const [list, setList] = useState({ loading: true, error: null, items: [], total: 0, truncated: false })
       const [expanded, setExpanded] = useState(view.mineExpandedId || '')
@@ -2635,6 +3159,14 @@ window.__ModuleLoader__.load({
         } catch (error) { notify({ tone: 'error', text: messageOf(error) }) } finally { setLocalBusy('') }
       }
 
+      const startPractice = item => {
+        setExpanded('')
+        patchView({ mineExpandedId: '' })
+        practice(list.items, item, (ref, saved) => patchItem(ref.questionId, saved.record), {
+          finish: () => finishFilteredRound(setList, view.mineMastery),
+        })
+      }
+
       const back = () => {
         setInput('')
         patchView({ mode: 'home', mineQuery: '', mineMastery: '', mineExpandedId: '' })
@@ -2644,6 +3176,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ivw-tab-actions' },
           h(Button, { small: true, onClick: back }, t('question.bankBack')),
           h('span', { className: 'ivw-spacer' }),
+          list.items.length > 1 && h(Button, { small: true, onClick: () => startPractice(randomItem(list.items)) }, t('quick.random', { count: list.items.length })),
           h('span', { className: 'ivw-hint' }, `${list.total}`)),
         h('div', { className: 'ivw-toolbar' },
           h(Segmented, {
@@ -2673,15 +3206,17 @@ window.__ModuleLoader__.load({
             const answerState = answers[item.id]
             const similarState = similar[item.id]
             return h('div', { key: item.id, className: 'ivw-card' + (isOpen ? ' is-open' : '') },
-              h('button', {
-                type: 'button', className: 'ivw-qrow', 'aria-expanded': isOpen,
-                onClick: () => { const next = isOpen ? '' : item.id; setExpanded(next); patchView({ mineExpandedId: next }) },
-              },
-              h('span', { className: 'ivw-qtext' }, item.text),
-              (item.askedCount ?? 0) > 0 ? h('span', { className: 'ivw-tag' }, t('question.askedShort', { count: item.askedCount })) : null,
-              item.preset ? h('span', { className: 'ivw-tag' }, t('question.answerLinked')) : null,
-              h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)),
-              h('span', { className: 'ivw-toggle', 'aria-hidden': true }, isOpen ? '▾' : '▸')),
+              h('div', { className: 'ivw-practice-row' },
+                h('button', {
+                  type: 'button', className: 'ivw-qrow', 'aria-expanded': isOpen,
+                  onClick: () => { const next = isOpen ? '' : item.id; setExpanded(next); patchView({ mineExpandedId: next }) },
+                },
+                h('span', { className: 'ivw-qtext' }, item.text),
+                (item.askedCount ?? 0) > 0 ? h('span', { className: 'ivw-tag' }, t('question.askedShort', { count: item.askedCount })) : null,
+                item.preset ? h('span', { className: 'ivw-tag' }, t('question.answerLinked')) : null,
+                h(Badge, { tone: item.mastery === 'strong' ? ' is-ok' : item.mastery === 'weak' ? ' is-warn' : '' }, t('mastery.' + item.mastery)),
+                h('span', { className: 'ivw-toggle', 'aria-hidden': true }, isOpen ? '▾' : '▸')),
+                practiceButton(() => startPractice(item))),
               isOpen ? h('div', { className: 'ivw-answer' },
                 h('div', { className: 'ivw-tags' },
                   h('span', { className: 'ivw-tag' }, t('question.origin' + (item.origin || 'manual').replace(/^./, c => c.toUpperCase()))),
@@ -2723,7 +3258,8 @@ window.__ModuleLoader__.load({
                   }),
                   h('span', { className: 'ivw-spacer' }),
                   item.preset ? h(Button, { small: true, disabled: localBusy === item.id, onClick: () => { void unlink(item) } }, item.origin === 'preset' ? t('question.removeMine') : t('question.unlink')) : null,
-                  h(Button, { small: true, tone: 'primary', disabled: busy, onClick: () => { void run(() => send(`/weakness-drill ${item.text.slice(0, 80)}`)) } }, t('question.drill')))) : null)
+                  h(Button, { small: true, disabled: busy, onClick: () => run(() => drillTopic(item.text, send, notify)) }, t('quick.ai'))),
+                h('div', { className: 'ivw-hint' }, t('quick.aiHint'))) : null)
           }),
         list.truncated ? h('div', { className: 'ivw-actions' },
           h(Button, { disabled: list.loading, onClick: () => { void fetchPage(list.items.length, true) } }, list.loading ? t('state.loading') : t('action.loadMore')),
