@@ -24,6 +24,7 @@ function mount({ sessionDelay = 0, bound = '', createSession, browser, models } 
       state.cleanups.set(index, f())
     },
     useCallback: f => f,
+    useMemo: f => f(),
     useRef: current => react.useState(() => ({ current }))[0],
     useSyncExternalStore: (_, get) => get(),
     useState(initial) {
@@ -256,6 +257,343 @@ test('organize command refuses a raw report with zero usable chunks', async () =
 })
 
 const visible = (render, text) => Boolean(find(render(), node => node.children.includes(text) || node.props?.text === text))
+
+async function mountChild(h, parent, name) {
+  const child = find(parent(), n => n.type?.name === name)
+  assert.ok(child, 'missing component: ' + name)
+  const show = h.render(child.type, child.props)
+  await h.mountView(show)
+  return show
+}
+
+async function openToday({ empty = false } = {}) {
+  const h = mount()
+  const date = '2026-12-28'
+  const prep = {
+    id: 'pr-a', kind: 'prep', status: 'preparing', company: '甲公司', role: 'Go 后端', round: '技术二面',
+    title: 'Go 后端备战', interviewAt: '2026-12-30T12:00:00+08:00', docs: {}, planStats: { done: 0, total: 2, percent: 0 },
+  }
+  const alternate = { ...prep, id: 'pr-b', title: '运维备战', company: '乙公司', role: '运维', interviewAt: '' }
+  const first = {
+    ref: { questionId: 'qs-11' }, question: '怎样避免重复下单？', mastery: 'weak',
+    source: '甲公司 · 真题', reason: '今日计划关联的未掌握真题', taskId: 'pl-a',
+  }
+  const second = {
+    ref: { bankId: 'golang', questionId: 'golang-071' }, question: '什么是反射？', mastery: 'ok',
+    source: 'Golang面试题', reason: '今日计划关联的预置题', taskId: 'pl-b',
+  }
+  const tasks = [
+    { date, id: first.taskId, title: '订单幂等口述', type: 'practice', minutes: 15, done: false, questionRefs: [first.ref] },
+    { date, id: second.taskId, title: '反射专题', type: 'practice', minutes: 10, done: false, questionRefs: [second.ref] },
+  ]
+  const today = {
+    date, prepId: prep.id, selectedPrepId: '', prep, choices: [prep, alternate], days: 2,
+    tasks: tasks.map(({ id, title, type, minutes, done }) => ({ id, title, type, minutes, done })),
+    remaining: 2, minutes: 25, candidates: [first, second],
+  }
+  if (empty) Object.assign(today, { prepId: '', prep: null, choices: [], days: null, tasks: [], remaining: 0, minutes: 0, candidates: [] })
+  h.rpc.overview = () => ({ counts: {}, activePreps: [], recentMocks: [], topWeaknesses: [], recentInterviews: [] })
+  h.rpc['items.list'] = () => ({ items: today.choices })
+  h.rpc['today.get'] = () => ({ ...today })
+  h.rpc['question.list'] = () => ({
+    items: [{ id: first.ref.questionId, text: first.question, mastery: first.mastery }], total: 1,
+  })
+  h.rpc['prep.plan'] = () => ({
+    date, item: prep, plan: { items: tasks.map(task => ({ ...task })) },
+    practice: Object.fromEntries([first, second].map(q => [q.taskId, { linked: [q], missing: [], suggestions: [] }])),
+  })
+  h.rpc['prep.toggle'] = ({ itemId, done }) => {
+    tasks.find(task => task.id === itemId).done = done
+    today.tasks = today.tasks.map(task => task.id === itemId ? { ...task, done } : task)
+    const remaining = today.tasks.filter(task => !task.done)
+    today.remaining = remaining.length
+    today.minutes = remaining.reduce((sum, task) => sum + task.minutes, 0)
+    return { item: prep, plan: { items: tasks.map(task => ({ ...task })) } }
+  }
+  h.rpc['practice.get'] = () => ({ answer: '仅答完后显示的材料', count: 0 })
+  h.rpc['practice.save'] = () => ({ record: { id: 'qs-20', mastery: 'ok' }, count: 1 })
+  await h.content().props.refresh()
+  const home = h.content()
+  const overview = h.render(home.type, home.props)
+  const show = await mountChild(h, overview, 'TodayPractice')
+  return { h, show, today, first, second, alternate }
+}
+
+test('today rotates questions with their reasons and rates only the selected question without completing a task', async () => {
+  const { h, show, first, second } = await openToday()
+  assert.ok(visible(show, '甲公司 · Go 后端 · 技术二面'))
+  assert.ok(visible(show, '还有 2 天'))
+  assert.ok(visible(show, '今天还剩 2 项，预计 25 分钟'))
+  assert.ok(visible(show, first.source))
+  assert.ok(visible(show, first.question) && visible(show, first.reason))
+  assert.ok(!visible(show, second.question))
+  click(show, '换一题')
+  assert.ok(visible(show, second.question) && visible(show, second.reason))
+  assert.ok(!visible(show, first.reason))
+  click(show, '练这题')
+  const dialog = await mountChild(h, show, 'PracticeDialog')
+  assert.ok(visible(dialog, second.question))
+  assert.ok(!h.calls.some(c => c.key.startsWith('practice.')))
+  await click(dialog, '我讲完了，看对照')
+  assert.deepEqual(h.calls.at(-1), { key: 'practice.get', ...second.ref })
+  assert.ok(visible(dialog, '仅答完后显示的材料'))
+  click(dialog, '漏了关键点')
+  await click(dialog, '保存自评')
+  await click(dialog, '返回概览')
+  await settle()
+  const saves = h.calls.filter(c => c.key === 'practice.save')
+  assert.equal(saves.length, 1)
+  assert.equal(saves[0].bankId, second.ref.bankId)
+  assert.equal(saves[0].questionId, second.ref.questionId)
+  assert.ok(!h.calls.some(c => c.key === 'prep.toggle'))
+  await click(show, '标记任务完成')
+  await settle()
+  assert.deepEqual(h.calls.filter(c => c.key === 'prep.toggle'), [
+    { key: 'prep.toggle', id: 'pr-a', itemId: second.taskId, done: true },
+  ])
+  assert.ok(visible(show, '今天还剩 1 项，预计 15 分钟'))
+  assert.ok(!visible(show, '标记任务完成'))
+  assert.deepEqual(h.sent, [])
+})
+
+test('leaving an unrated recommendation offers no completion shortcut and makes no changes', async () => {
+  const { h, show } = await openToday()
+  click(show, '练这题')
+  const dialog = await mountChild(h, show, 'PracticeDialog')
+  await click(dialog, '返回概览')
+  await settle()
+  assert.ok(!visible(show, '标记任务完成'))
+  assert.ok(!h.calls.some(c => ['practice.get', 'practice.save', 'prep.toggle', 'prep.linkPractice'].includes(c.key)))
+  assert.deepEqual(h.sent, [])
+})
+
+test('viewing today’s plan opens the right prep, and only a manual check completes the practiced task', async () => {
+  const { h, show, today, first, second } = await openToday()
+  click(show, '查看计划')
+  const plan = await mountChild(h, h.panel, 'PrepDetail')
+  const request = h.calls.find(c => c.key === 'prep.plan')
+  assert.equal(request.id, today.prepId)
+  assert.equal(request.practice, true)
+  click(plan, '练这题')
+  const dialog = await mountChild(h, plan, 'PracticeDialog')
+  assert.ok(visible(dialog, first.question))
+  await click(dialog, '我讲完了，看对照')
+  assert.deepEqual(h.calls.at(-1), { key: 'practice.get', ...first.ref })
+  click(dialog, '漏了关键点')
+  await click(dialog, '保存自评')
+  await click(dialog, '返回计划')
+  await settle()
+  const checkbox = taskId => find(plan(), n => n.props?.type === 'checkbox' &&
+    n.props['aria-label'] === today.tasks.find(i => i.id === taskId).title)
+  assert.equal(checkbox(first.taskId).props.checked, false)
+  assert.ok(!h.calls.some(c => c.key === 'prep.toggle'))
+  checkbox(first.taskId).props.onChange({ target: { checked: true } })
+  await settle()
+  assert.deepEqual(h.calls.filter(c => c.key === 'prep.toggle'), [
+    { key: 'prep.toggle', id: today.prepId, itemId: first.taskId, done: true },
+  ])
+  assert.equal(checkbox(first.taskId).props.checked, true)
+  assert.equal(checkbox(second.taskId).props.checked, false)
+  assert.deepEqual(h.sent, [])
+})
+
+test('switching today’s prep persists the choice and drops stale questions when no match remains', async () => {
+  const { h, show, today, alternate, first } = await openToday()
+  const initial = { ...today }
+  let resolveOld
+  h.rpc['today.get'] = () => new Promise(resolve => { resolveOld = resolve })
+  await h.tick(60000)
+  h.rpc['today.get'] = () => ({ ...today })
+  h.rpc['today.select'] = ({ prepId }) => {
+    Object.assign(today, {
+      prepId, selectedPrepId: prepId, prep: alternate, days: null, tasks: [], minutes: 0, remaining: 0, candidates: [],
+    })
+    return { prepId }
+  }
+  const select = find(show(), n => n.type === 'select')
+  await select.props.onChange({ target: { value: alternate.id } })
+  resolveOld(initial)
+  await settle()
+  const change = h.calls.findIndex(c => c.key === 'today.select')
+  assert.deepEqual(h.calls[change], { key: 'today.select', prepId: alternate.id })
+  assert.ok(h.calls.slice(change + 1).some(c => c.key === 'today.get'))
+  assert.ok(visible(show, '未设置面试时间') && !visible(show, '还有 2 天'))
+  assert.ok(!visible(show, first.question) && !visible(show, first.reason))
+  assert.ok(visible(show, '选一道题'))
+  assert.ok(!visible(show, '练这题'))
+  assert.deepEqual(h.sent, [])
+})
+
+test('a new user can pick a preset without importing a question or editing a plan', async () => {
+  const { h, show, second } = await openToday({ empty: true })
+  const bank = { id: second.ref.bankId, title: 'Golang面试题' }
+  h.rpc['question.list'] = () => ({ items: [], total: 0 })
+  h.rpc['preset.list'] = () => ({ banks: [bank] })
+  h.rpc['preset.questions'] = () => ({ bank, items: [{ id: second.ref.questionId, question: second.question }], total: 1 })
+  assert.ok(!visible(show, '查看计划'))
+  assert.ok(!visible(show, '练这题'))
+  click(show, '选一道题')
+  const pick = await mountChild(h, show, 'PracticePicker')
+  click(pick, '从预置题库选题')
+  await h.mountView(pick)
+  assert.ok(visible(pick, second.question))
+  find(pick(), n => n.type === 'button' && n.props.className === 'ivw-picker-row').props.onClick()
+  const dialog = await mountChild(h, show, 'PracticeDialog')
+  assert.ok(visible(dialog, second.question))
+  assert.ok(!h.calls.some(c => c.key === 'preset.supplement'))
+  await click(dialog, '我讲完了，看对照')
+  assert.deepEqual(h.calls.at(-1), { key: 'practice.get', ...second.ref })
+  click(dialog, '漏了关键点')
+  await click(dialog, '保存自评')
+  await click(dialog, '返回概览')
+  await settle()
+  assert.ok(!visible(show, '标记任务完成'))
+  assert.ok(!h.calls.some(c => c.key.startsWith('prep.')))
+  assert.deepEqual(h.sent, [])
+})
+
+test('retrying prep creation from the overview reuses the imported JD and opens the new plan', async () => {
+  const { h, show, today, alternate } = await openToday({ empty: true })
+  const form = await mountChild(h, show, 'NewPrepFromJd')
+  const source = { id: 'jd-1', title: '乙公司 · 运维' }
+  h.rpc['jd.import'] = () => ({ item: source })
+  let fail = true
+  h.rpc['prep.create'] = () => {
+    if (fail) { fail = false; throw new Error('备战暂时无法保存') }
+    today.choices = [alternate]
+    return alternate
+  }
+  click(form, '粘贴 JD 建备战')
+  const field = label => find(form(), n => n.props?.label === label).props
+  field('粘贴岗位 JD').onChange('   ')
+  assert.ok(find(form(), n => n.children[0] === '新建备战').props.disabled)
+  field('粘贴岗位 JD').onChange('  熟悉故障排查  ')
+  field('公司（可选）').onChange('乙公司')
+  field('岗位（可选）').onChange('运维')
+  await click(form, '新建备战')
+  assert.ok(visible(form, source.title))
+  assert.match(find(form(), n => n.props?.role === 'alert').children[0], /暂时无法保存/)
+  await click(form, '新建备战')
+  assert.deepEqual(h.calls.filter(c => c.key === 'jd.import' || c.key === 'prep.create'), [
+    { key: 'jd.import', text: '熟悉故障排查', company: '乙公司', role: '运维' },
+    { key: 'prep.create', jdId: source.id }, { key: 'prep.create', jdId: source.id },
+  ])
+  const detail = find(h.panel(), n => n.type?.name === 'PrepDetail')
+  assert.equal(detail.props.item.id, alternate.id)
+  assert.equal(detail.props.detailDoc, 'plan')
+  assert.deepEqual(h.sent, [])
+})
+
+test('an external plan update refreshes the date, documents and progress alongside its tasks', async () => {
+  const { h, show, today } = await openToday()
+  click(show, '查看计划')
+  const plan = await mountChild(h, h.panel, 'PrepDetail')
+  const latest = {
+    ...today.prep, interviewAt: '2027-01-02', docs: { outline: {}, plan: { updatedAt: 'v1' } },
+    planStats: { total: 1, done: 1, percent: 100 },
+  }
+  h.rpc['prep.plan'] = () => ({
+    date: today.date, item: latest,
+    plan: { items: [{ id: 'new', date: today.date, title: '阅读新计划', type: 'review', done: true }] },
+  })
+  await h.tick(60000)
+  assert.ok(visible(plan, '2027-01-02'))
+  assert.ok(visible(plan, '计划进度 1/1'))
+  assert.ok(visible(plan, '阅读新计划') && visible(plan, '查看准备大纲'))
+  assert.equal(find(plan(), n => n.type?.name === 'DocPanel').props.doc, 'plan')
+  latest.docs.plan.updatedAt = 'v2'
+  await h.tick(60000)
+  assert.equal(find(plan(), n => n.type?.name === 'DocPanel').props.key, 'v2')
+})
+
+test('today displays pending tasks first and can open a prep created after the initial item list', async () => {
+  const { h, show, today } = await openToday()
+  const prep = { ...today.prep, id: 'pr-new' }
+  const tasks = [1, 2, 3, 4].map(n => ({ id: 'pl-' + n, title: '任务' + n, done: n < 4, minutes: 5 }))
+  Object.assign(today, { prep, prepId: prep.id, choices: [prep], tasks, remaining: 1, minutes: 5, candidates: [] })
+  await h.tick(60000)
+  assert.ok(visible(show, '任务4') && !visible(show, '任务3'))
+  click(show, '查看计划')
+  await settle()
+  assert.equal(find(h.panel(), n => n.type?.name === 'PrepDetail').props.item.id, prep.id)
+})
+
+test('a plan load failure exposes a retry and restores linked questions without writing any data', async () => {
+  const { h, show, first } = await openToday()
+  const getPlan = h.rpc['prep.plan']
+  h.rpc['prep.plan'] = () => { throw new Error('读取计划失败') }
+  click(show, '查看计划')
+  const plan = await mountChild(h, h.panel, 'PrepDetail')
+  assert.ok(find(plan(), n => n.props?.role === 'alert'))
+  assert.ok(!visible(plan, '练这题'))
+  h.rpc['prep.plan'] = getPlan
+  await click(plan, '重试')
+  assert.ok(!find(plan(), n => n.props?.role === 'alert'))
+  assert.ok(visible(plan, first.question) && visible(plan, '练这题'))
+  const calls = h.calls.filter(c => c.key.startsWith('prep.'))
+  assert.deepEqual(calls.map(c => c.key), ['prep.plan', 'prep.plan'])
+  assert.equal(calls[0].timeZone, h.calls.find(c => c.key === 'today.get').timeZone)
+})
+
+test('today’s tasks come first, missing links do not launch a substitute, and material opens its own document', async () => {
+  const { h, show, today, first } = await openToday()
+  today.prep.docs = { plan: {}, outline: {}, pitch: {} }
+  const missing = { questionId: 'qs-removed' }
+  h.rpc['prep.plan'] = () => ({
+    date: today.date,
+    plan: { items: [
+      { id: 'review', date: '2026-12-27', type: 'review', title: '查看资料' },
+      { id: 'recite', date: today.date, type: 'recite', title: '口述项目' },
+      { id: 'stale', date: today.date, type: 'practice', title: '练习原题', questionRefs: [missing] },
+    ] },
+    practice: { stale: { linked: [], missing: [missing], suggestions: [first] } },
+  })
+  click(show, '查看计划')
+  const plan = await mountChild(h, h.panel, 'PrepDetail')
+  const firstGroup = find(plan(), n => n.props?.className === 'ivw-plan-group')
+  assert.ok(visible(() => firstGroup, today.date))
+  assert.ok(visible(plan, '编辑关联') && !visible(plan, '练这题'))
+  const currentDoc = () => find(plan(), n => n.type?.name === 'DocPanel').props.doc
+  assert.equal(currentDoc(), 'plan')
+  click(plan, '查看项目讲述')
+  assert.equal(currentDoc(), 'pitch')
+  click(plan, '查看准备大纲')
+  assert.equal(currentDoc(), 'outline')
+  assert.ok(!h.calls.some(c => c.key === 'prep.toggle' || c.key === 'practice.get'))
+  assert.deepEqual(h.sent, [])
+})
+
+test('editing a task in the picker adds and removes question IDs without importing, practicing or checking it off', async () => {
+  const { h, show, today, first } = await openToday()
+  const entry = { ...today.tasks[0], date: today.date, questionRefs: [] }
+  h.rpc['prep.plan'] = () => ({
+    date: today.date, plan: { items: [{ ...entry }] },
+    practice: { [entry.id]: { linked: entry.questionRefs.length ? [first] : [], missing: [], suggestions: [] } },
+  })
+  h.rpc['prep.linkPractice'] = ({ questionRefs }) => {
+    entry.questionRefs = questionRefs
+    return { item: today.prep, plan: { items: [{ ...entry }] } }
+  }
+  click(show, '查看计划')
+  const plan = await mountChild(h, h.panel, 'PrepDetail')
+  for (const adding of [true, false]) {
+    click(plan, adding ? '关联题目' : '编辑关联')
+    const picker = await mountChild(h, plan, 'PracticePicker')
+    const choice = find(picker(), n => n.props?.type === 'checkbox')
+    assert.equal(choice.props.checked, !adding)
+    choice.props.onChange({ target: { checked: adding } })
+    await click(picker, '保存关联')
+    await settle()
+    const call = h.calls.filter(c => c.key === 'prep.linkPractice').at(-1)
+    assert.equal(call.id, today.prepId)
+    assert.equal(call.itemId, entry.id)
+    assert.deepEqual(Array.from(call.previousRefs, ref => ({ ...ref })), adding ? [] : [first.ref])
+    assert.deepEqual(Array.from(call.questionRefs, ref => ({ ...ref })), adding ? [first.ref] : [])
+    assert.equal(visible(plan, '练这题'), adding)
+  }
+  assert.ok(!h.calls.some(c => ['practice.save', 'prep.toggle', 'preset.supplement'].includes(c.key)))
+  assert.deepEqual(h.sent, [])
+})
 
 async function openPractice(h, source, entries, filters = {}) {
   const items = Array.isArray(entries) ? entries : [entries]

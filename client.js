@@ -95,7 +95,7 @@ window.__ModuleLoader__.load({
       'action.drill': '练这个',
       'state.loading': '加载中…',
       'state.empty': '暂无内容',
-      'state.noDoc': '还没有生成文档。点击下方按钮，让助手在会话里生成。',
+      'state.noDoc': '还没有生成文档。可让助手在会话里生成。',
       'state.noSession': '当前没有活动会话；请先在会话中打开面板，生成类操作才能发到聊天里执行。',
       'notice.transport': '面板连不上本机服务：请确认插件已启用，或重启桌面应用。',
       'notice.noSession': '当前没有活动会话，无法发送整理任务。',
@@ -302,6 +302,54 @@ window.__ModuleLoader__.load({
       'question.ignore': '不是同一题',
       'question.mergedNotice': '已合并「{title}」，真题证据已保留。',
       'question.ignoredNotice': '已忽略这个候选。',
+      'today.title': '今天练什么',
+      'today.current': '当前备战',
+      'today.auto': '自动选择最近面试',
+      'today.remaining': '今天还剩 {remaining} 项，预计 {minutes} 分钟',
+      'today.duration': '{minutes} 分钟',
+      'today.view': '查看计划',
+      'today.complete': '今天的任务都完成了',
+      'today.free': '今天没有安排任务',
+      'today.unplanned': '还没有每日计划',
+      'today.moreTasks': '查看全部 {count} 项任务',
+      'today.day': '今天',
+      'today.back': '返回概览',
+      'today.backPlan': '返回计划',
+      'today.recommend': '推荐练习',
+      'today.own': '单题速练',
+      'today.new': '准备下一场面试',
+      'today.past': '没有即将开始的面试',
+      'today.begin': '选一道题直接练，或先建一份岗位备战。',
+      'today.fromJd': '粘贴 JD 建备战',
+      'today.jdHint': '保存 JD 并创建备战。打开备战后可按需生成计划。',
+      'today.preps': '查看备战',
+      'today.noMatch': '暂时没有匹配的题。可以自己选，也可以去计划里关联题目。',
+      'today.noPrep': '从个人题库或预置题库挑一道，先试着讲一分钟。',
+      'today.choose': '选一道题',
+      'today.mark': '标记任务完成',
+      'today.saved': '已保存自评。任务「{title}」完成了吗？',
+      'today.doneHint': '自评已保存，完成整项任务后可勾选打卡。',
+      'today.link': '关联题目',
+      'today.edit': '编辑关联',
+      'today.search': '搜索题目',
+      'today.bank': '选择题库',
+      'today.mine': '我的题库',
+      'today.allBanks': '搜索全部预置题',
+      'today.browse': '从预置题库选题',
+      'today.enterQuery': '输入关键词，搜索全部预置题。',
+      'today.none': '没有找到题目，试试其他题库或关键词。',
+      'today.lost': '原题不可用',
+      'today.missing': '{count} 道关联题已失效，可编辑关联重新选题。',
+      'today.selection': '已选 {count} / 10，点击已选项可移除',
+      'today.unlink': '移除「{question}」',
+      'today.saveLinks': '保存关联',
+      'today.practice': '练习',
+      'today.review': '复习',
+      'today.recite': '讲述',
+      'today.mock': '模拟面试',
+      'today.rest': '休息',
+      'today.outline': '查看准备大纲',
+      'today.pitch': '查看项目讲述',
       'voice.direct': '开始录音回答',
       'voice.asking': '正在等待麦克风权限…',
       'voice.cancel': '取消',
@@ -508,6 +556,54 @@ window.__ModuleLoader__.load({
       'notice.noWorkspace': 'No workspace is available. Open or create a workspace in the sidebar, then try again.',
       'notice.sessionTimeout': 'Timed out creating a work session. Try again or open a session in the sidebar.',
       'notice.sessionBound': 'A new work session is now bound.',
+      'today.title': 'Practice today',
+      'today.current': 'Current preparation',
+      'today.auto': 'Auto · Next interview',
+      'today.remaining': '{remaining} tasks left · {minutes} min',
+      'today.duration': '{minutes} min',
+      'today.view': 'View plan',
+      'today.complete': 'All done for today',
+      'today.free': 'Nothing scheduled today',
+      'today.unplanned': 'No daily plan yet',
+      'today.moreTasks': 'See all {count} tasks',
+      'today.day': 'Today',
+      'today.back': 'Back to overview',
+      'today.backPlan': 'Back to plan',
+      'today.recommend': 'Suggested question',
+      'today.own': 'Quick practice',
+      'today.new': 'Prepare for an interview',
+      'today.past': 'No upcoming interviews',
+      'today.begin': 'Pick a question or create a preparation plan.',
+      'today.fromJd': 'Start from a JD',
+      'today.jdHint': 'Save the JD and create a preparation. Generate a plan from its details.',
+      'today.preps': 'Preparations',
+      'today.noMatch': 'No matching questions yet. Pick one or link a question to a task.',
+      'today.noPrep': 'Choose a personal or built-in question and try a one-minute answer.',
+      'today.choose': 'Pick a question',
+      'today.mark': 'Mark task complete',
+      'today.saved': 'Rating saved. Finished “{title}”?',
+      'today.doneHint': 'Rating saved. Check the box when the whole task is done.',
+      'today.link': 'Link questions',
+      'today.edit': 'Edit links',
+      'today.search': 'Search questions',
+      'today.bank': 'Choose bank',
+      'today.mine': 'My questions',
+      'today.allBanks': 'Search all built-in banks',
+      'today.browse': 'Browse built-in questions',
+      'today.enterQuery': 'Enter a keyword to search all banks.',
+      'today.none': 'No matches. Try a different bank or keyword.',
+      'today.lost': 'Question unavailable',
+      'today.missing': '{count} unavailable. Edit links to replace them.',
+      'today.selection': '{count} / 10 · Tap a selection to remove',
+      'today.unlink': 'Remove “{question}”',
+      'today.saveLinks': 'Save links',
+      'today.practice': 'Practice',
+      'today.review': 'Review',
+      'today.recite': 'Rehearse',
+      'today.mock': 'Mock interview',
+      'today.rest': 'Rest',
+      'today.outline': 'Read outline',
+      'today.pitch': 'Read project pitch',
       'voice.direct': 'Record my answer',
       'voice.asking': 'Waiting for microphone access…',
       'voice.cancel': 'Cancel',
@@ -572,7 +668,7 @@ window.__ModuleLoader__.load({
       'session.rebind': 'New and rebind',
       'state.loading': 'Loading…',
       'state.empty': 'Nothing here yet',
-      'state.noDoc': 'No document yet. Use the button below to have the assistant generate it in the chat session.',
+      'state.noDoc': 'No document yet. Ask the assistant to generate one in the chat session.',
       'state.noSession': 'No active session. Open the panel from a chat session to send generation tasks.',
     }
 
@@ -671,6 +767,31 @@ window.__ModuleLoader__.load({
 .ivw-catalog-banks{display:flex;flex-direction:column;gap:2px;padding:2px 8px 8px 24px}
 .ivw-catalog-banks .ivw-row{padding:7px 10px}
 .ivw-qrow{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ivw-today{display:flex;flex-direction:column;gap:14px;padding:16px 18px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1);overflow-wrap:anywhere;container-type:inline-size}
+.ivw-today h2{font-size:18px;line-height:1.4;font-weight:650;margin:0}
+.ivw-today .ivw-select-inline{max-width:min(320px,100%);min-width:0;text-overflow:ellipsis}
+.ivw-today-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch;gap:22px}
+.ivw-today-plan{align-self:center;min-width:0;gap:10px}
+.ivw-today-question{padding:14px 16px;border-radius:10px;gap:9px;background:color-mix(in srgb,#4b7ddf 6%,var(--dsw-alias-bg-base));border:1px solid color-mix(in srgb,#4b7ddf 14%,transparent);min-width:0}
+.ivw-today .ivw-progress{background:color-mix(in srgb,currentColor 10%,transparent)}
+.ivw-today-prompt{font-size:17px;line-height:1.55;font-weight:600;max-height:8em;overflow:auto;white-space:pre-wrap}
+.ivw-today-task{display:flex;align-items:baseline;gap:8px;cursor:pointer}
+.ivw-today-task input,.ivw-plan-item input,.ivw-picker-row input{accent-color:var(--dsw-alias-brand-primary);flex:none;margin:2px 0}
+.ivw-today-task.is-done span{text-decoration:line-through;color:var(--dsw-alias-label-secondary)}
+.ivw-today-task small{flex:none;margin-left:auto;color:var(--dsw-alias-label-secondary);font-size:12px}
+.ivw-today-return{justify-content:space-between;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l1)}
+@container (max-width:670px){.ivw-today-grid{grid-template-columns:minmax(0,1fr);gap:14px}.ivw-today-question{padding:12px}.ivw-today-prompt{font-size:16px}}
+.ivw-plan-target,.ivw-picker-row{display:flex;gap:10px;align-items:center;padding:10px 0 6px;border-top:1px solid var(--dsw-alias-border-l1);overflow-wrap:anywhere}
+.ivw-plan-target .ivw-btn{flex:none}
+.ivw-plan-date .ivw-badge{margin-right:8px}
+.ivw-picker .ivw-practice-body{max-height:calc(100dvh - 44px);box-sizing:border-box}
+.ivw-picker-list,.ivw-selection{overflow:auto;overscroll-behavior:contain}
+.ivw-picker-list{max-height:46vh;min-height:64px}
+.ivw-selection{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px;max-height:96px}
+.ivw-selection .ivw-btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ivw-picker-row{width:100%;background:transparent;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);cursor:pointer;text-align:left;color:inherit;font:inherit;box-sizing:border-box;padding:10px 6px}
+.ivw-picker-row:hover{background:var(--dsw-alias-bg-layer-2)}
+@media(max-width:520px){.ivw-today{padding:12px}.ivw-today .ivw-select-inline{width:100%}.ivw-plan-target{flex-wrap:wrap}.ivw-picker-list{max-height:38vh}}
 .ivw-practice-row{display:flex;align-items:center;gap:10px;min-width:0}
 .ivw-practice-row>.ivw-row,.ivw-practice-row>.ivw-qrow{flex:1;min-width:0}
 .ivw-practice-row>.ivw-btn{flex:none}
@@ -777,8 +898,7 @@ window.__ModuleLoader__.load({
 .ivw-plan-group{display:flex;flex-direction:column;gap:6px}
 .ivw-plan-date{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);margin-top:6px}
 .ivw-plan-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
-.ivw-plan-item.is-done{opacity:.62}
-.ivw-plan-item.is-done .ivw-plan-title{text-decoration:line-through}
+.ivw-plan-item.is-done .ivw-plan-title{text-decoration:line-through;color:var(--dsw-alias-label-secondary)}
 .ivw-plan-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ivw-plan-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}
 .ivw-plan-sub{font-size:11px;color:var(--dsw-alias-label-secondary);display:flex;flex-wrap:wrap;gap:4px 10px}
@@ -933,8 +1053,10 @@ window.__ModuleLoader__.load({
       const date = new Date(iso)
       return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString()
     }
+    const dateOnly = value => /^\d{4}-\d{2}-\d{2}$/.test(value)
     const formatDateTime = iso => {
       if (!iso) return ''
+      if (dateOnly(iso)) return iso
       const date = new Date(iso)
       return Number.isNaN(date.getTime()) ? '' : date.toLocaleString()
     }
@@ -953,7 +1075,7 @@ window.__ModuleLoader__.load({
     }
     function countdownInfo(iso) {
       if (!iso) return null
-      const target = new Date(iso)
+      const target = new Date(dateOnly(iso) ? iso + 'T00:00:00' : iso)
       if (Number.isNaN(target.getTime())) return null
       const now = new Date()
       const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
@@ -1287,10 +1409,179 @@ window.__ModuleLoader__.load({
     }
 
     // ---- overview ----
-    function OverviewTab({ overview, openTab, openDetail, send, sessionId, refresh }) {
+    // Use the viewer's calendar rather than the possibly remote host's UTC date.
+    function useDailyData(prepId, revision) {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const ticket = useRef(0)
+      const load = useCallback(async () => {
+        const mine = ++ticket.current
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+        try {
+          const result = prepId
+            ? await call('prep.plan', { id: prepId, practice: true, timeZone })
+            : await call('today.get', { timeZone })
+          if (mine === ticket.current) { setData(result); setError('') }
+        } catch (err) {
+          if (mine === ticket.current) setError(messageOf(err))
+        }
+      }, [prepId])
+      useEffect(() => {
+        void load()
+        const timer = setInterval(load, 60000)
+        window.addEventListener?.('focus', load)
+        return () => {
+          ticket.current++
+          window.removeEventListener?.('focus', load)
+          clearInterval(timer)
+        }
+      }, [load, revision])
+      const notice = error ? h('div', { role: 'alert', className: 'ivw-notice is-error' },
+        h('span', { className: 'ivw-notice-text' }, error),
+        h(Button, { small: true, onClick: load }, t('question.retry')))
+        : !data ? h('div', { className: 'ivw-hint', role: 'status' }, t('state.loading')) : null
+      return { data, load, notice }
+    }
+
+    function NewPrepFromJd({ openDetail, refresh }) {
+      const [open, setOpen] = useState(false)
+      const [text, setText] = useState('')
+      const [role, setRole] = useState('')
+      const [company, setCompany] = useState('')
+      const [round, setRound] = useState('')
+      const [interviewAt, setInterviewAt] = useState('')
+      const [jd, setJd] = useState(null)
+      const [error, setError] = useState('')
+      const [busy, run] = useBusy()
+      const create = () => run(async () => {
+        setError('')
+        try {
+          const source = jd ?? (await call('jd.import', { text: text.trim(), role, company })).item
+          setJd(source)
+          const item = await call('prep.create', {
+            jdId: source.id, ...(round.trim() && { round: round.trim() }),
+            ...(interviewAt && { interviewAt: toIsoOrEmpty(interviewAt) }),
+          })
+          await refresh()
+          openDetail(item.id, 'plan')
+        } catch (err) { setError(messageOf(err)) }
+      })
+      if (!open) return h(Button, { onClick: () => { setError(''); setOpen(true) } }, t('today.fromJd'))
+      return h('div', { className: 'ivw-section' },
+        jd ? h('div', null, jd.title)
+          : h('div', { className: 'ivw-section' },
+            h(TextArea, { label: t('label.jdText'), value: text, onChange: setText }),
+            h('div', { className: 'ivw-grid' },
+              h(Field, { label: t('label.company'), value: company, onChange: setCompany }),
+              h(Field, { label: t('label.role'), value: role, onChange: setRole }))),
+        h('div', { className: 'ivw-grid' },
+          h(Field, { label: t('label.round'), value: round, onChange: setRound }),
+          h(Field, { label: t('label.interviewAt'), value: interviewAt, onChange: setInterviewAt, type: 'datetime-local' })),
+        h('div', { className: 'ivw-hint' }, t('today.jdHint')),
+        error && h('div', { className: 'ivw-notice is-error', role: 'alert' }, error),
+        h('div', { className: 'ivw-actions' },
+          h(Button, { disabled: busy, onClick: () => setOpen(false) }, t('action.cancel')),
+          h(Button, { disabled: busy || !text.trim(), tone: 'primary', onClick: create }, t('prep.create'))))
+    }
+
+    function TodayPractice({ overview, openTab, openDetail, refresh, send, notify }) {
+      const { data, load, notice } = useDailyData(null, overview)
+      const [chosen, setChosen] = useState(null)
+      const [picked, setPicked] = useState(false)
+      const [rated, setRated] = useState(null)
+      const [busy, run] = useBusy()
+      const { practice, dialog } = useQuickPractice(send, refresh, 'today.back')
+      if (!data) return notice
+      const { prep, choices, tasks, candidates, remaining, minutes } = data
+      const index = Math.max(0, candidates.findIndex(q => practiceRefKey(q.ref) === chosen))
+      const target = candidates[index]
+      const lastTask = rated && rated.prepId === prep?.id && tasks.find(task => task.id === rated.taskId && !task.done)
+      const execute = task => run(async () => {
+        try { await task(); await load() } catch (error) { notify({ tone: 'error', text: messageOf(error) }) }
+      })
+      const select = prepId => execute(async () => {
+        await call('today.select', { prepId })
+        setChosen(null)
+        setRated(null)
+      })
+      const toggle = task => execute(async () => {
+        await call('prep.toggle', { id: prep.id, itemId: task.id, done: !task.done })
+        if (task.id === lastTask?.id) setRated(null)
+        await refresh()
+      })
+      const launch = () => {
+        setRated(null)
+        practice(candidates, target, (_, result, current) => {
+          setRated(current.taskId ? { prepId: prep.id, taskId: current.taskId } : null)
+          setChosen(null)
+          void load()
+        })
+      }
+      const choose = () => setPicked(true)
+      const role = prep && ([prep.company, prep.role, prep.round].filter(Boolean).join(' · ') || prep.title)
+      const done = tasks.length - remaining
+      const todayLabel = !tasks.length ? t(prep?.planStats?.total ? 'today.free' : 'today.unplanned')
+        : !remaining ? t('today.complete')
+          : t('today.remaining', { remaining, minutes })
+      return h('section', { className: 'ivw-today', 'aria-label': t('today.title') },
+        h('div', { className: 'ivw-section-head' },
+          h('h2', null, t('today.title')),
+          h('span', { className: 'ivw-hint' }, data.date),
+          h('span', { className: 'ivw-spacer' }),
+          choices.length > 0 && h('select', { className: 'ivw-select ivw-select-inline', value: data.selectedPrepId,
+            'aria-label': t('today.current'), disabled: busy, onChange: e => select(e.target.value) },
+            h('option', { value: '' }, t('today.auto')),
+            choices.map(choice => h('option', { key: choice.id, value: choice.id }, choice.title || choice.id)))),
+        notice,
+        h('div', { className: 'ivw-today-grid' },
+          prep ? h('div', { className: 'ivw-section ivw-today-plan' },
+            h('div', { className: 'ivw-section-head' },
+              h('strong', { className: 'ivw-section-title' }, role),
+              data.days != null ? h(Badge, { tone: data.days <= 1 ? ' is-warn' : ' is-busy' }, countdownText({ days: data.days }))
+                : h('span', { className: 'ivw-hint' }, t('prep.noDate'))),
+            h('div', { className: 'ivw-actions' }, h('span', { role: 'status' }, todayLabel),
+              h('span', { className: 'ivw-spacer' }),
+              h(Button, { small: true, onClick: () => openDetail(prep.id, 'plan') }, t('today.view'))),
+            tasks.length > 0 && h(Progress, { percent: Math.round(100 * done / tasks.length) }),
+            [...tasks].sort((a, b) => Number(a.done) - Number(b.done)).slice(0, 3).map(task => h('label', { className: 'ivw-today-task' + (task.done ? ' is-done' : ''), key: task.id },
+              h('input', { type: 'checkbox', disabled: busy, checked: !!task.done, 'aria-label': task.title, onChange: () => toggle(task) }),
+              h('span', null, task.title),
+              task.minutes > 0 && h('small', null, t('today.duration', { minutes: task.minutes })))),
+            tasks.length > 3 && h('button', { className: 'ivw-link', type: 'button', onClick: () => openDetail(prep.id, 'plan') },
+              t('today.moreTasks', { count: tasks.length })))
+            : h('div', { className: 'ivw-section ivw-today-plan' },
+              h('strong', { className: 'ivw-section-title' }, t(choices.length ? 'today.past' : 'today.new')),
+              h('div', { className: 'ivw-hint' }, t('today.begin')),
+              h('div', { className: 'ivw-actions' },
+                h(NewPrepFromJd, { refresh, openDetail }),
+                h(Button, { onClick: () => openTab('prep') }, t('today.preps')))),
+          h('div', { className: 'ivw-section ivw-today-question' },
+            h('div', { className: 'ivw-section-head' },
+              h('strong', { className: 'ivw-eyebrow' }, t(target ? 'today.recommend' : 'today.own')),
+              target && h('button', { type: 'button', className: 'ivw-link', onClick: choose }, t('today.choose'))),
+            target ? h('div', { className: 'ivw-today-prompt' }, target.question)
+              : h('div', { className: 'ivw-today-prompt' }, t(prep ? 'today.noMatch' : 'today.noPrep')),
+            target && h('div', { className: 'ivw-hint' }, target.reason),
+            target?.source && h('div', { className: 'ivw-hint' }, target.source),
+            h('div', { className: 'ivw-actions' },
+              h(Button, { tone: 'primary', disabled: busy, onClick: target ? launch : choose }, t(target ? 'question.drill' : 'today.choose')),
+              candidates.length > 1 && h(Button, { onClick: () => setChosen(practiceRefKey(candidates[(index + 1) % candidates.length].ref)) }, t('quick.next'))))),
+        lastTask && h('div', { className: 'ivw-actions ivw-today-return', role: 'status' },
+          h('span', null, t('today.saved', { title: lastTask.title })),
+          h(Button, { small: true, disabled: busy, onClick: () => toggle(lastTask) }, t('today.mark'))),
+        picked && h(PracticePicker, {
+          close: () => setPicked(false),
+          onPick: question => { setPicked(false); setRated(null); practice([question], question, () => { void load() }) },
+        }),
+        dialog)
+    }
+
+
+    function OverviewTab({ overview, openTab, openDetail, send, sessionId, refresh, notify }) {
       if (overview === null) return h(Empty, null, t('state.loading'))
       const counts = overview.counts
       return h('div', { className: 'ivw-section' },
+        h(TodayPractice, { overview, openTab, openDetail, refresh, send, notify }),
         h('div', { className: 'ivw-counts' },
           [['resume', 'overview.countResume'], ['jd', 'overview.countJd'], ['interview', 'overview.countInterview'], ['prep', 'overview.countPrep'],
             ['weakness', 'overview.countWeakness'], ['mastered', 'overview.countMastered'], ['question', 'overview.countQuestion'], ['mock', 'overview.countMock']]
@@ -1972,22 +2263,71 @@ window.__ModuleLoader__.load({
           })))
     }
 
-    function PrepDetail({ item, detailDoc, jds, sessionId, send, refresh, notify, busy, run, openDetail }) {
+    function PrepDetail({ item: initialItem, detailDoc, jds, sessionId, send, refresh, notify, busy, run, openDetail }) {
+      const { data, load: loadPlan, notice: planNotice } = useDailyData(initialItem.id, initialItem.updatedAt)
+      const item = data?.item ?? initialItem
       const docs = DOC_KEYS.prep.filter(key => item.docs?.[key])
-      const [doc, setDoc] = useState(() => {
-        if (detailDoc && item.docs?.[detailDoc]) return detailDoc
-        for (const key of DOC_KEYS.prep) if (item.docs?.[key]) return key
-        return 'outline'
-      })
-      const [plan, setPlan] = useState(null)
+      const [doc, setDoc] = useState(detailDoc ?? docs[0] ?? 'outline')
+      const plan = data?.plan
       const [planBusy, runPlan] = useBusy()
-      const loadPlan = useCallback(async () => {
+      const [editing, setEditing] = useState(null)
+      const [rated, setRated] = useState('')
+      const { practice, dialog } = useQuickPractice(send, refresh, 'today.backPlan')
+      const docRoot = useRef(null)
+      const showDoc = name => {
+        setDoc(name)
+        docRoot.current?.scrollIntoView({ block: 'start' })
+      }
+      const saveLinks = async refs => {
         try {
-          const result = await call('prep.plan', { id: item.id })
-          setPlan(result.plan)
-        } catch { /* the plan panel simply stays hidden */ }
-      }, [item.id])
-      useEffect(() => { void loadPlan() }, [loadPlan, item.updatedAt])
+          await call('prep.linkPractice', { id: item.id, itemId: editing.id,
+            questionRefs: refs, previousRefs: editing.questionRefs || [] })
+        } catch (err) {
+          await loadPlan()
+          throw err
+        }
+        setEditing(null)
+        await Promise.all([loadPlan(), refresh()])
+      }
+      const start = (entry, targets, target) => {
+        setRated('')
+        practice(targets, target, () => { setRated(entry.id); void loadPlan() })
+      }
+      const renderTask = entry => {
+        const { linked = [], missing = [], suggestions = [] } = data.practice?.[entry.id] || {}
+        const targets = linked.length || missing.length ? linked : suggestions
+        const canEdit = !['mock', 'rest'].includes(entry.type) || entry.questionRefs?.length
+        const label = ['practice', 'review', 'recite', 'mock', 'rest'].includes(entry.type)
+          ? t('today.' + entry.type) : entry.type
+        const material = entry.type === 'recite' ? 'pitch' : entry.type === 'review' ? 'outline' : ''
+        return h('div', { key: entry.id, className: 'ivw-plan-item' + (entry.done ? ' is-done' : '') },
+          h('input', { type: 'checkbox', checked: entry.done === true, disabled: planBusy,
+            'aria-label': entry.title, onChange: () => { void toggle(entry.id) } }),
+          h('div', { className: 'ivw-plan-main' },
+            h('div', { className: 'ivw-actions' },
+              h('div', { className: 'ivw-plan-title' }, entry.title),
+              h('span', { className: 'ivw-spacer' }),
+              canEdit && h(Button, { small: true, disabled: planBusy, onClick: () => setEditing(entry) },
+                t(entry.questionRefs?.length ? 'today.edit' : 'today.link'))),
+            h('div', { className: 'ivw-plan-sub' },
+              h('span', null, label),
+              entry.minutes ? h('span', null, t('today.duration', { minutes: entry.minutes })) : null,
+              (entry.topics ?? []).map((topic, i) => h('span', { key: i, className: 'ivw-tag' }, topic)),
+              material && docs.includes(material) && h('button', { type: 'button', className: 'ivw-link', onClick: () => showDoc(material) },
+                t(material === 'pitch' ? 'today.pitch' : 'today.outline')),
+              entry.type === 'mock' && h('button', { type: 'button', className: 'ivw-link', disabled: busy,
+                onClick: () => run(() => send('/mock-interview ' + item.id)) }, t('action.targetMock'))),
+            missing.length > 0 && h('div', { className: 'ivw-hint' }, t('today.missing', { count: missing.length })),
+            targets.map(target => h('div', { className: 'ivw-plan-target', key: practiceRefKey(target.ref) },
+              h('div', { className: 'ivw-plan-main' },
+                h('div', null, target.question),
+                h('span', { className: 'ivw-hint' }, [
+                  !linked.length && target.reason, target.source, target.mastery && t('mastery.' + target.mastery),
+                ].filter(Boolean).join(' · '))),
+              h(Button, { small: true, disabled: planBusy, onClick: () => start(entry, targets, target) }, t('question.drill')))),
+            rated === entry.id && !entry.done && h('div', { role: 'status', className: 'ivw-hint' }, t('today.doneHint'))))
+      }
+
       const info = countdownInfo(item.interviewAt)
       const stats = item.planStats ?? { total: 0, done: 0, percent: 0 }
       const jd = jds.find(entry => entry.id === item.jdId)
@@ -2015,8 +2355,10 @@ window.__ModuleLoader__.load({
           if (!group) { group = { key, items: [] }; map.push(group) }
           group.items.push(entry)
         }
+        const upcoming = map.findIndex(group => group.key !== '—' && group.key >= data?.date)
+        if (upcoming > 0) map.push(...map.splice(0, upcoming))
         return map
-      }, [plan])
+      }, [plan, data?.date])
       return h('div', { className: 'ivw-section' },
         h('div', { className: 'ivw-detail-head' },
           h('div', { className: 'ivw-card-top' }, h('div', { className: 'ivw-detail-title' }, item.title || item.id), h(StatusBadge, { status: item.status }), info ? h(Badge, { tone: info.days <= 1 ? ' is-warn' : ' is-busy' }, countdownText(info)) : null),
@@ -2038,21 +2380,21 @@ window.__ModuleLoader__.load({
           h(ConfirmButton, { tone: 'danger', label: t('action.delete'), confirmLabel: t('action.confirmDelete'), disabled: busy, onConfirm: () => { void run(async () => { try { await call('prep.remove', { id: item.id }); notify({ tone: 'success', text: t('notice.deleted') }); openDetail(null); await refresh() } catch (e) { notify({ tone: 'error', text: messageOf(e) }) } }) } })),
         h('div', { className: 'ivw-section' },
           h('div', { className: 'ivw-card-title' }, t('prep.plan')),
-          groups.length === 0 ? h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('prep.planEmpty')))
-            : groups.map(group => h('div', { key: group.key, className: 'ivw-plan-group' },
-              h('div', { className: 'ivw-plan-date' }, group.key === '—' ? t('prep.plan') : group.key),
-              group.items.map(entry => h('div', { key: entry.id, className: 'ivw-plan-item' + (entry.done ? ' is-done' : '') },
-                h('input', { type: 'checkbox', checked: entry.done === true, disabled: planBusy, 'aria-label': entry.title, onChange: () => { void toggle(entry.id) } }),
-                h('div', { className: 'ivw-plan-main' },
-                  h('div', { className: 'ivw-plan-title' }, entry.title),
-                  h('div', { className: 'ivw-plan-sub' },
-                    h('span', null, entry.type),
-                    entry.minutes ? h('span', null, `${entry.minutes} min`) : null,
-                    (entry.topics ?? []).map(topic => h('span', { key: topic, className: 'ivw-tag' }, topic)))),
-                ))))),
-        docs.length > 0 ? h(DocPanel, { id: item.id, docs, doc, setDoc })
+          planNotice,
+          !planNotice && groups.length === 0 && h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('prep.planEmpty'))),
+          groups.map(group => h('div', { key: group.key, className: 'ivw-plan-group' },
+            h('div', { className: 'ivw-plan-date' }, group.key === data.date && h(Badge, { tone: ' is-busy' }, t('today.day')),
+              group.key === '—' ? t('prep.plan') : group.key),
+            group.items.map(renderTask)))),
+        editing && h(PracticePicker, { key: editing.id, entry: editing, linked: data.practice?.[editing.id]?.originals ?? data.practice?.[editing.id]?.linked,
+          close: () => setEditing(null), onSave: saveLinks }),
+        dialog,
+        docs.length > 0 ? h('div', { ref: docRoot }, h(DocPanel, {
+          key: item.docs[docs.includes(doc) ? doc : docs[0]].updatedAt, id: item.id, docs, doc, setDoc,
+        }))
           : h('div', { className: 'ivw-card' }, h('div', { className: 'ivw-hint' }, t('state.noDoc'))))
     }
+
 
     // ---- weaknesses ----
     function WeaknessTab({ data, sessionId, send, refresh, notify, busy, run }) {
@@ -2327,7 +2669,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function PracticeDialog({ target, onSaved, close, restart, next, send }) {
+    function PracticeDialog({ target, onSaved, close, restart, next, send, back }) {
       const dialog = useRef(null)
       const pending = useRef(false)
       const [attemptId] = useState(() => globalThis.crypto?.randomUUID?.()
@@ -2447,7 +2789,7 @@ window.__ModuleLoader__.load({
       h('div', { className: 'ivw-section-head ivw-practice-top' },
         h('div', { className: 'ivw-section-title' }, t('quick.title')),
         h('span', { className: 'ivw-spacer' }),
-        h(Button, { small: true, onClick: close, disabled: busy }, t('quick.back'))),
+        h(Button, { small: true, onClick: close, disabled: busy }, t(back || 'quick.back'))),
       h('div', { className: 'ivw-section ivw-practice-body' },
         source && h('div', { className: 'ivw-hint' }, source),
         h('h2', { id: 'ivw-practice-question' }, question),
@@ -2474,17 +2816,23 @@ window.__ModuleLoader__.load({
       })
     }
 
-    function QuestionTab({ data, sessionId, send, refresh, notify, busy, run, openTab }) {
+    const practiceRefKey = ref => JSON.stringify([ref.bankId || '', ref.questionId])
+
+    function practiceTarget(item, bankId, bankTitle) {
+      if (item.ref) return item
+      const bank = bankId || item.bankId
+      return {
+        ref: bank ? { bankId: bank, questionId: item.questionId || item.id } : { questionId: item.id },
+        question: bank ? item.question : item.text,
+        source: [...new Set([item.bankTitle || bankTitle || item.preset?.bankTitle, item.sectionTitle || item.section || item.category])].filter(Boolean).join(' · '),
+      }
+    }
+
+    // Each launch snapshots its queue. A rating can reorder the live recommendations behind it.
+    function useQuickPractice(send, refresh, back = 'quick.back') {
       const [round, setRound] = useState(null)
       const practice = (items, selected, update, { bankId, bankTitle, finish } = {}) => {
-        const targets = items.map(item => {
-          const bank = bankId || item.bankId
-          return {
-            ref: bank ? { bankId: bank, questionId: item.questionId || item.id } : { questionId: item.id },
-            question: bank ? item.question : item.text,
-            source: [...new Set([item.bankTitle || bankTitle || item.preset?.bankTitle, item.sectionTitle || item.section || item.category])].filter(Boolean).join(' · '),
-          }
-        })
+        const targets = items.map(item => practiceTarget(item, bankId, bankTitle))
         setRound({ targets, index: items.indexOf(selected), update, finish, key: 0 })
       }
       const target = round?.targets[round.index]
@@ -2494,9 +2842,113 @@ window.__ModuleLoader__.load({
       const saved = data => {
         const preset = data.record.preset
         if (preset) ANSWER_CACHE.delete(answerKey(preset.bankId, preset.questionId))
-        round.update(target.ref, data)
+        round.update?.(target.ref, data, target)
         void refresh()
       }
+      const dialog = round && h(PracticeDialog, {
+        key: round.key, target, send, onSaved: saved, back,
+        close: () => { round.finish?.(); setRound(null) }, restart: () => advance(0),
+        next: round.targets.length > 1 ? () => advance(1) : null,
+      })
+      return { practice, dialog }
+    }
+
+    function PracticePicker({ entry, linked = [], close, onPick, onSave }) {
+      const dialog = useRef(null)
+      const ticket = useRef(0)
+      const [banks, setBanks] = useState([])
+      const [bank, setBank] = useState('')
+      const [query, setQuery] = useState('')
+      const [results, setResults] = useState({ items: [], loading: true })
+      const [selected, setSelected] = useState(() => (entry?.questionRefs || []).map(ref =>
+        linked.find(target => practiceRefKey(target.ref) === practiceRefKey(ref)) ?? { ref, question: t('today.lost') }))
+      const [error, setError] = useState('')
+      const [busy, run] = useBusy()
+      useEffect(() => {
+        const node = dialog.current
+        node?.showModal()
+        let active = true
+        call('preset.list').then(data => { if (active) setBanks(data.banks || []) },
+          err => { if (active) setError(messageOf(err)) })
+        return () => { active = false; ticket.current++; node?.close() }
+      }, [])
+      const load = async (offset = 0) => {
+        const mine = ++ticket.current
+        const search = query.trim()
+        const options = { query: search, offset, limit: 20 }
+        setResults(prev => ({ items: offset ? prev.items : [], loading: true }))
+        try {
+          let data
+          if (!bank) data = await call('question.list', options)
+          else if (bank === '*') data = search ? await call('preset.search', options) : { items: [] }
+          else data = await call('preset.questions', { ...options, bankId: bank })
+          if (mine !== ticket.current) return
+          const items = data.items.map(row => practiceTarget(row, data.bank?.id, data.bank?.title))
+          setResults(prev => ({ items: offset ? [...prev.items, ...items] : items, more: offset + items.length < data.total }))
+        } catch (err) {
+          if (mine === ticket.current) setResults({ items: [], error: messageOf(err) })
+        }
+      }
+      useEffect(() => {
+        ticket.current++
+        if (!query.trim()) { void load(); return }
+        setResults({ items: [], loading: true })
+        const timer = setTimeout(() => { void load() }, 230)
+        return () => clearTimeout(timer)
+      }, [bank, query])
+      const chosen = target => selected.some(item => practiceRefKey(item.ref) === practiceRefKey(target.ref))
+      const toggle = target => setSelected(prev => chosen(target)
+        ? prev.filter(item => practiceRefKey(item.ref) !== practiceRefKey(target.ref)) : [...prev, target])
+      const save = () => run(async () => {
+        setError('')
+        try { await onSave(selected.map(item => item.ref)) } catch (err) { setError(messageOf(err)) }
+      })
+      return h('dialog', { ref: dialog, className: 'ivw-practice ivw-picker', 'aria-label': t('today.choose'),
+        onCancel: e => { e.preventDefault(); if (!busy) close() } },
+      h('div', { className: 'ivw-section ivw-practice-body' },
+        h('div', { className: 'ivw-section-head' },
+          h('div', { className: 'ivw-section-title' }, t(entry ? 'today.link' : 'today.choose')),
+          h('span', { className: 'ivw-spacer' }),
+          h(Button, { small: true, onClick: close, disabled: busy }, t('action.cancel'))),
+        entry && h('div', null, entry.title),
+        h('div', { className: 'ivw-grid' },
+          h('select', { className: 'ivw-select', 'aria-label': t('today.bank'), value: bank, onChange: e => setBank(e.target.value) },
+            h('option', { value: '' }, t('today.mine')),
+            h('option', { value: '*' }, t('today.allBanks')),
+            banks.map(b => h('option', { key: b.id, value: b.id }, b.title))),
+          h('input', { type: 'search', className: 'ivw-input', value: query, 'aria-label': t('today.search'),
+            placeholder: t('today.search'), onChange: e => setQuery(e.target.value) })),
+        error && h('div', { className: 'ivw-notice is-error', role: 'alert' }, error),
+        h('div', { className: 'ivw-picker-list' },
+          results.items.map(target => {
+            const label = h('span', { className: 'ivw-plan-main' }, h('span', null, target.question),
+              target.source && h('span', { className: 'ivw-hint' }, target.source))
+            const key = practiceRefKey(target.ref)
+            return entry
+              ? h('label', { key, className: 'ivw-picker-row' },
+                h('input', { type: 'checkbox', checked: chosen(target), disabled: busy || (!chosen(target) && selected.length >= 10),
+                  onChange: () => toggle(target) }), label)
+              : h('button', { key, type: 'button', className: 'ivw-picker-row', onClick: () => onPick(target) }, label, h('span', { className: 'ivw-link' }, t('question.drill')))
+          }),
+          results.loading ? h('div', { className: 'ivw-hint' }, t('state.loading'))
+            : results.error ? h('div', { role: 'alert' }, results.error, h(Button, { onClick: () => load() }, t('question.retry')))
+              : !results.items.length ? h('div', { className: 'ivw-section' },
+                h('span', { className: 'ivw-hint' }, t(bank === '*' && !query.trim() ? 'today.enterQuery' : 'today.none')),
+                !bank && banks.length > 0 && h(Button, { onClick: () => setBank(query.trim() ? '*' : banks[0].id) }, t('today.browse')))
+                : results.more && h(Button, { onClick: () => load(results.items.length) }, t('action.loadMore'))),
+        entry && selected.length > 0 && h('div', { className: 'ivw-selection' },
+          selected.map((target, i) => h('button', { type: 'button', key: practiceRefKey(target.ref), className: 'ivw-btn ivw-btn-small',
+            disabled: busy, title: target.question, onClick: () => toggle(target),
+            'aria-label': t('today.unlink', { question: target.question }) }, '× ', i + 1, ' · ', target.source && target.source + ' · ', target.question))),
+        entry && h('div', { className: 'ivw-actions' },
+          h('span', { className: 'ivw-hint' }, t('today.selection', { count: selected.length })),
+          h('span', { className: 'ivw-spacer' }),
+          h(Button, { tone: 'primary', disabled: busy, onClick: save }, t('today.saveLinks')))))
+    }
+
+
+    function QuestionTab({ data, sessionId, send, refresh, notify, busy, run, openTab }) {
+      const { practice, dialog } = useQuickPractice(send, refresh)
       const [view, setView] = useState(() => ({ ...QUESTION_UI.view }))
       const patchView = useCallback(patch => {
         setView(prev => {
@@ -2519,12 +2971,7 @@ window.__ModuleLoader__.load({
       else if (view.mode === 'mine') body = h(MineView, { practice, view, patchView, notify, refresh, send, busy, run, goHome, openBank })
       else if (view.mode === 'search') body = h(SearchView, { practice, view, patchView, openBank, openMine, goHome })
       else body = h(HomeView, { practice, patchView, openBank, openMine, openTab, refresh })
-      return h('div', { className: 'ivw-section' }, body,
-        round && h(PracticeDialog, {
-          key: round.key, target, send, onSaved: saved,
-          close: () => { round.finish?.(); setRound(null) }, restart: () => advance(0),
-          next: round.targets.length > 1 ? () => advance(1) : null,
-        }))
+      return h('div', { className: 'ivw-section' }, body, dialog)
     }
 
     function HomeView({ practice, patchView, openBank, openMine, openTab, refresh }) {
@@ -3357,7 +3804,12 @@ window.__ModuleLoader__.load({
       }
 
       const openTab = name => { setDetailId(null); setDetailDoc(null); store.set({ tab: name }) }
-      const openDetail = (id, doc) => { setDetailId(id); setDetailDoc(doc ?? null) }
+      const openDetail = (id, doc) => {
+        setDetailId(id)
+        setDetailDoc(doc ?? null)
+        // The daily card may discover a prep added from another session before the list refreshes.
+        if (id && !items.some(item => item.id === id)) void refresh()
+      }
 
       const byKind = kind => items.filter(item => item.kind === kind)
       const resumes = byKind('resume')
@@ -3416,7 +3868,7 @@ window.__ModuleLoader__.load({
       else if (tab === 'prep') content = h(PrepTab, { items: preps, jds, sessionId: boundSessionId, send, refresh, notify, openDetail, busy, run })
       else if (tab === 'weakness') content = h(WeaknessTab, { data: weaknesses, sessionId: boundSessionId, send, refresh, notify, busy, run })
       else if (tab === 'question') content = h(QuestionTab, { data: questions, sessionId: boundSessionId, send, refresh, notify, busy, run, openTab })
-      else content = h(OverviewTab, { overview, openTab, openDetail, send, sessionId: boundSessionId, refresh })
+      else content = h(OverviewTab, { overview, openTab, openDetail, send, sessionId: boundSessionId, refresh, notify })
 
       return h('div', { className: 'ivw-page', role: 'region', 'aria-label': t('panel.title') },
         h('div', { className: 'ivw-page-head' },
